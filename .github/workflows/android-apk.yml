@@ -39,6 +39,17 @@ jobs:
           test -s vendor/three.min.js
           grep -q 'src="vendor/three.min.js"' index.html
           ! grep -q 'cdnjs.cloudflare.com/ajax/libs/three.js' index.html
+          python3 -m json.tool map-packs/desert-outpost.json >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re
+          pack = Path("map-packs/desert-outpost.json").read_bytes()
+          actual = hashlib.sha1(b"blob " + str(len(pack)).encode() + b"\\0" + pack).hexdigest()
+          source = Path("assets/game-hud/mobile-settings.js").read_text()
+          match = re.search(r"DESERT_PACK_GIT_SHA='([0-9a-f]{40})'", source)
+          if not match or match.group(1) != actual:
+              raise SystemExit("Desert map pack integrity hash does not match the app")
+          PY
       - name: Validate embedded JavaScript syntax
         run: |
           node - <<'NODE'
@@ -70,6 +81,7 @@ jobs:
           mkdir -p www/vendor
           cp -r vendor/three.min.js www/vendor/three.min.js
           cp screenshots/gameplay.jpg www/screenshots/gameplay.jpg
+          test ! -e www/map-packs
       - name: Configure landscape immersive Android activity
         run: |
           python3 - <<'PY'
