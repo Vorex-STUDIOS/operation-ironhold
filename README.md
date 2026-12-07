@@ -1,8 +1,8 @@
 # Vorex Studios — Operation Ironhold
 
-A mobile-focused community edition maintained by Vorex Studios, with landscape Android support and touch controls.
+A mobile-focused community edition maintained by Vorex Studios, with portrait Android support and reference-matched touch controls.
 
-A Vorex Studios mobile edition of the original Operation Ironhold first-person shooter, adapted for Android landscape play with touch controls and local menu/gameplay artwork.
+A Vorex Studios mobile edition of the original Operation Ironhold first-person shooter, adapted for Android portrait play with touch controls and local menu/gameplay artwork.
 
 **Android mobile port:** build from the `mobile-port` branch using GitHub Actions.
 
@@ -32,7 +32,7 @@ Click the page to start. The click is what grants pointer lock, so the game cann
 your mouse until you ask it to. Press `Esc` to release the pointer and pause, then click
 the overlay to resume.
 
-The Android port adds touch controls and a landscape immersive activity. Desktop keyboard and mouse controls remain supported. The Android app is currently a test build; a production-signed release requires a release keystore.
+The Android port uses a portrait immersive activity. Touch controls mirror the supplied reference: left-side drag movement, knife, aim, cover/sprint, crouch and fire; the grenade control throws a short-fuse blast, tapping the ammunition panel reloads, and the cart button opens weapon selection. Desktop keyboard and mouse controls remain supported. The Android app is currently a test build; a production-signed release requires a release keystore.
 
 ## Controls
 
