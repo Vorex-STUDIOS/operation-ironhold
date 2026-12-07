@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>OPERATION IRONHOLD — Warehouse District</title>
-<meta name="description" content="Ten hostiles hold a container yard. You have three minutes. The entire game — world, weapons, AI and audio — is one 290 KB HTML file with no build step and no asset files.">
-<meta name="author" content="Prasenjit">
+<title>عملیات آیرون‌هولد — منطقه انبارها | Vorex Studios</title>
+<meta name="description" content="ده نیروی دشمن محوطه کانتینری را در اختیار دارند. سه دقیقه برای پاک‌سازی منطقه فرصت دارید.">
+<meta name="author" content="Vorex Studios">
 <meta name="theme-color" content="#0a0c0e">
 <link rel="canonical" href="https://starknightt.github.io/operation-ironhold/">
 
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Operation Ironhold">
 <meta property="og:url" content="https://starknightt.github.io/operation-ironhold/">
 <meta property="og:title" content="Operation Ironhold — a first-person shooter in one HTML file">
-<meta property="og:description" content="Ten hostiles hold a container yard. You have three minutes. The entire game — world, weapons, AI and audio — is one 290 KB HTML file with no build step and no asset files.">
+<meta property="og:description" content="ده نیروی دشمن محوطه کانتینری را در اختیار دارند. سه دقیقه برای پاک‌سازی منطقه فرصت دارید.">
 <meta property="og:image" content="https://starknightt.github.io/operation-ironhold/og.jpg">
 <meta property="og:image:secure_url" content="https://starknightt.github.io/operation-ironhold/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -25,7 +25,7 @@
 <meta name="twitter:site" content="@Star_Knight12">
 <meta name="twitter:creator" content="@Star_Knight12">
 <meta name="twitter:title" content="Operation Ironhold — a first-person shooter in one HTML file">
-<meta name="twitter:description" content="Ten hostiles hold a container yard. You have three minutes. The entire game — world, weapons, AI and audio — is one 290 KB HTML file with no build step and no asset files.">
+<meta name="twitter:description" content="ده نیروی دشمن محوطه کانتینری را در اختیار دارند. سه دقیقه برای پاک‌سازی منطقه فرصت دارید.">
 <meta name="twitter:image" content="https://starknightt.github.io/operation-ironhold/og.jpg">
 <meta name="twitter:image:alt" content="First-person view down a container yard, an M4 carbine firing at a hostile, with minimap, timer and ammo counter on the HUD.">
 <style>
@@ -40,7 +40,7 @@
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{width:100%;height:100%;overflow:hidden;background:#05070a;}
   body{
-    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-family:Tahoma,"Noto Sans Arabic","Segoe UI",Roboto,Arial,sans-serif;
     color:var(--hud);
     -webkit-font-smoothing:antialiased;
     cursor:default;
@@ -327,85 +327,85 @@
       <i class="ret thin vIn"></i><i class="ret thin vIn vInB"></i>
       <i class="center"></i>
     </div>
-    <div class="breath" id="breathTag">HOLD BREATH</div>
+    <div class="breath" id="breathTag">حبس نفس</div>
   </div>
 
   <div id="mapWrap" class="panel">
-    <div class="lbl"><span>Tactical</span><span id="mapMode">SECTOR 7</span></div>
+    <div class="lbl"><span>نقشه تاکتیکی</span><span id="mapMode">SECTOR 7</span></div>
     <canvas id="minimap" width="172" height="172"></canvas>
   </div>
 
   <div id="top">
     <div id="timer" class="mono">3:00</div>
-    <div id="objective"><b id="killCount">0</b> / 10 ELIMINATED</div>
+    <div id="objective"><b id="killCount">0</b> / ۱۰ دشمن باقی‌مانده</div>
   </div>
 
   <div id="feed"></div>
   <div id="comms"></div>
 
   <div id="vitals">
-    <div class="row"><span class="lbl">Vitals</span><span id="hpNum" class="mono">100</span></div>
+    <div class="row"><span class="lbl">سلامتی</span><span id="hpNum" class="mono">100</span></div>
     <div class="bar"><span id="hpFill"></span></div>
-    <div class="sub row"><span class="lbl">Armor</span><span id="apNum" class="mono">50</span></div>
+    <div class="sub row"><span class="lbl">زره</span><span id="apNum" class="mono">50</span></div>
     <div class="bar" style="height:8px"><span id="apFill"></span></div>
   </div>
 
   <div id="slots">
-    <div class="slot act" data-slot="0"><b>1</b><span>M4 CARBINE</span></div>
-    <div class="slot" data-slot="1"><b>2</b><span>KS-12 PUMP</span></div>
-    <div class="slot" data-slot="2"><b>3</b><span>P-9 SIDEARM</span></div>
-    <div class="slot" data-slot="3"><b>4</b><span>SR-7 LONGBOW</span></div>
+    <div class="slot act" data-slot="0"><b>1</b><span>M4</span></div>
+    <div class="slot" data-slot="1"><b>2</b><span>KS-12</span></div>
+    <div class="slot" data-slot="2"><b>3</b><span>P-9</span></div>
+    <div class="slot" data-slot="3"><b>4</b><span>SR-7</span></div>
   </div>
 
   <div id="ammo">
     <div id="wname">M4 CARBINE</div>
-    <div id="wmode">FULL AUTO</div>
+    <div id="wmode">تمام‌خودکار</div>
     <div id="ammoRow"><span id="magNum" class="mono">30</span><span id="resNum" class="mono">/ 210</span></div>
     <div id="wicon"></div>
     <div id="reloadHint"></div>
   </div>
 </div>
 
-<div id="pause"><div class="t">PAUSED</div><div class="s">CLICK TO RESUME</div></div>
+<div id="pause"><div class="t">بازی متوقف شد</div><div class="s">برای ادامه لمس کنید</div></div>
 
 <div class="screen" id="startScreen">
-  <div class="slug tl">IRONHOLD // SECTOR 7</div>
-  <div class="slug tr">CONTAINER YARD 04<br>GRID 118-042</div>
-  <div class="slug br">10 HOSTILES · 03:00 ON THE CLOCK</div>
+  <div class="slug tl">آیرون‌هولد // منطقه ۷</div>
+  <div class="slug tr">محوطه کانتینری ۰۴<br>مختصات ۱۱۸-۰۴۲</div>
+  <div class="slug br">۱۰ دشمن · زمان مأموریت ۰۳:۰۰</div>
   <div class="col">
-    <div class="eyebrow">CLASSIFIED // TASK FORCE IRONHOLD</div>
-    <div class="title">WAREHOUSE<br>DISTRICT<small>SECTOR 7 — HOSTILE</small></div>
+    <div class="eyebrow">محرمانه // گروه عملیاتی آیرون‌هولد</div>
+    <div class="title">منطقه<br>انبارها<small>منطقه ۷ — دشمنی</small></div>
     <div class="rule"></div>
     <div class="keys">
-      <div class="key"><kbd>W A S D</kbd> <span>MOVE</span></div>
-      <div class="key"><kbd>MOUSE</kbd> <span>LOOK</span></div>
-      <div class="key"><kbd>LMB</kbd> <span>FIRE</span></div>
-      <div class="key"><kbd>RMB</kbd> <span>AIM DOWN SIGHTS</span></div>
-      <div class="key"><kbd>SHIFT</kbd> <span>SPRINT · HOLD BREATH</span></div>
-      <div class="key"><kbd>SPACE</kbd> <span>JUMP · DOUBLE · MANTLE</span></div>
-      <div class="key"><kbd>CTRL</kbd> <span>CROUCH</span></div>
-      <div class="key"><kbd>R</kbd> <span>RELOAD</span></div>
-      <div class="key"><kbd>1–4 / WHEEL</kbd> <span>WEAPONS</span></div>
-      <div class="key"><kbd>V</kbd> <span>FIRE MODE</span></div>
-      <div class="key"><kbd>ESC</kbd> <span>PAUSE</span></div>
+      <div class="key"><kbd>W A S D</kbd> <span>حرکت</span></div>
+      <div class="key"><kbd>MOUSE</kbd> <span>چرخش دید</span></div>
+      <div class="key"><kbd>LMB</kbd> <span>شلیک</span></div>
+      <div class="key"><kbd>RMB</kbd> <span>نشانه‌گیری</span></div>
+      <div class="key"><kbd>SHIFT</kbd> <span>دویدن · حبس نفس</span></div>
+      <div class="key"><kbd>SPACE</kbd> <span>پرش · پرش دوم · بالا رفتن</span></div>
+      <div class="key"><kbd>CTRL</kbd> <span>خزیدن</span></div>
+      <div class="key"><kbd>R</kbd> <span>تعویض خشاب</span></div>
+      <div class="key"><kbd>1–4 / WHEEL</kbd> <span>سلاح‌ها</span></div>
+      <div class="key"><kbd>V</kbd> <span>حالت شلیک</span></div>
+      <div class="key"><kbd>ESC</kbd> <span>توقف</span></div>
     </div>
-    <div class="cta">PRESS TO START</div>
-    <div class="hint">ELIMINATE ALL 10 HOSTILES BEFORE THE CLOCK RUNS OUT</div>
+    <div class="cta">برای شروع لمس کنید</div>
+    <div class="hint">پیش از پایان زمان، هر ۱۰ دشمن را از میدان خارج کنید</div>
   </div>
 </div>
 
 <div class="screen hide" id="endScreen">
-  <div class="eyebrow" id="endTag">MISSION REPORT</div>
-  <div class="title" id="endTitle">MISSION FAILED</div>
-  <div id="endSub">SECTOR 7 — WAREHOUSE DISTRICT</div>
+  <div class="eyebrow" id="endTag">گزارش مأموریت</div>
+  <div class="title" id="endTitle">شکست مأموریت</div>
+  <div id="endSub">منطقه ۷ — انبارها</div>
   <div class="rule"></div>
   <div id="stats">
-    <div class="stat"><div class="v" id="sKills">0<span>/10</span></div><div class="k">ELIMINATIONS</div></div>
-    <div class="stat"><div class="v" id="sHeads">0</div><div class="k">HEADSHOTS</div></div>
-    <div class="stat"><div class="v" id="sAcc">0<span>%</span></div><div class="k">ACCURACY</div></div>
-    <div class="stat"><div class="v" id="sTime">0:00</div><div class="k">TIME SURVIVED</div></div>
+    <div class="stat"><div class="v" id="sKills">0<span>/10</span></div><div class="k">دشمنان حذف‌شده</div></div>
+    <div class="stat"><div class="v" id="sHeads">0</div><div class="k">اصابت به سر</div></div>
+    <div class="stat"><div class="v" id="sAcc">0<span>%</span></div><div class="k">دقت تیراندازی</div></div>
+    <div class="stat"><div class="v" id="sTime">0:00</div><div class="k">زمان زنده‌ماندن</div></div>
   </div>
-  <button class="btn" id="restartBtn">REDEPLOY</button>
+  <button class="btn" id="restartBtn">شروع دوباره</button>
 </div>
 
 <div id="boot">LOADING ORDNANCE…</div>
@@ -4475,13 +4475,13 @@ function updateAmmoUI(){
   UI.resNum.textContent = '/ ' + w.res;
   UI.magNum.classList.toggle('empty', w.mag===0);
   UI.wname.textContent = w.name;
-  UI.wmode.textContent = w.id==='rifle' ? (w.semi?'SEMI AUTO':'FULL AUTO')
+  UI.wmode.textContent = w.id==='rifle' ? (w.semi?'نیمه‌خودکار':'تمام‌خودکار')
                         : w.id==='shotgun' ? 'PUMP ACTION'
-                        : w.id==='sniper'  ? 'BOLT ACTION' : 'SEMI AUTO';
+                        : w.id==='sniper'  ? 'BOLT ACTION' : 'نیمه‌خودکار';
   if (UI._icon !== player.weapon){ UI._icon = player.weapon; UI.wicon.innerHTML = WICONS[player.weapon]; }
   const need = w.mag===0 || (w.mag <= w.magSize*0.25 && w.res>0);
-  UI.reloadHint.textContent = (w.mag===0 && w.res===0) ? 'NO AMMO'
-                            : (need && player.reloadT<=0 ? 'PRESS R TO RELOAD' : '');
+  UI.reloadHint.textContent = (w.mag===0 && w.res===0) ? 'مهمات تمام شد'
+                            : (need && player.reloadT<=0 ? 'برای تعویض خشاب لمس کنید' : '');
   UI.reloadHint.classList.toggle('blink', w.mag===0 && w.res>0);
   UI.slots.forEach((s,i)=>s.classList.toggle('act', i===player.weapon));
 }
@@ -6369,8 +6369,8 @@ function endGame(win){
   const es = UI.endScreen;
   es.classList.remove('hide','win','lose');
   es.classList.add(win?'win':'lose');
-  $('endTitle').textContent = win ? 'SECTOR CLEARED' : (player.dead?'KILLED IN ACTION':'TIME EXPIRED');
-  $('endTag').textContent = win ? 'MISSION REPORT // SUCCESS' : 'MISSION REPORT // FAILURE';
+  $('endTitle').textContent = win ? 'منطقه پاک‌سازی شد' : (player.dead?'در میدان نبرد کشته شدید':'زمان مأموریت تمام شد');
+  $('endTag').textContent = win ? 'گزارش مأموریت // موفقیت' : 'گزارش مأموریت // شکست';
   $('sKills').innerHTML = G.kills + '<span>/10</span>';
   $('sHeads').textContent = G.headshots;
   const acc = G.shots>0 ? Math.round(G.hits/G.shots*100) : 0;
@@ -6537,15 +6537,15 @@ function frame(now){
 requestAnimationFrame(frame);
 </script>
 
-<div id="mobileControls" aria-label="Mobile game controls">
+<div id="mobileControls" aria-label="کنترل‌های لمسی بازی">
  <div id="movePad"><div id="moveStick"></div></div>
- <button class="mBtn" id="fireBtn">FIRE</button>
- <button class="mBtn" id="adsBtn">AIM</button>
- <button class="mBtn" id="reloadBtn">RELOAD</button>
- <button class="mBtn" id="jumpBtn">JUMP</button>
- <button class="mBtn" id="sprintBtn">RUN</button>
- <button class="mBtn" id="crouchBtn">CROUCH</button>
- <button class="mBtn" id="weaponBtn">WEAPON</button>
+ <button class="mBtn" id="fireBtn">شلیک</button>
+ <button class="mBtn" id="adsBtn">نشانه</button>
+ <button class="mBtn" id="reloadBtn">خشاب</button>
+ <button class="mBtn" id="jumpBtn">پرش</button>
+ <button class="mBtn" id="sprintBtn">دویدن</button>
+ <button class="mBtn" id="crouchBtn">خزیدن</button>
+ <button class="mBtn" id="weaponBtn">سلاح</button>
 </div>
 <script>
 (()=>{
