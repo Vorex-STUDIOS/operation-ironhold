@@ -2,8 +2,7 @@
 
 A mobile-focused community edition maintained by Vorex Studios, with landscape Android support and touch controls.
 
-A complete first-person shooter that runs in a browser tab. One HTML file, no build step,
-no package manager, and not a single image, audio or model file on disk.
+A Vorex Studios mobile edition of the original Operation Ironhold first-person shooter, adapted for Android landscape play with touch controls and local menu/gameplay artwork.
 
 **Android mobile port:** build from the `mobile-port` branch using GitHub Actions.
 
@@ -13,8 +12,7 @@ Ten hostiles hold a container yard in Sector 7. You have three minutes to clear 
 
 The entire game — renderer setup, world generation, weapon handling, enemy AI, audio
 synthesis, post-processing and HUD — is about 6,500 lines of JavaScript and CSS inlined
-into a single 290 KB `index.html`. The only external resource is three.js r128, pulled
-from a CDN. Everything else is generated at runtime.
+into a single 290 KB `index.html`. The game world, weapon models, soldiers, sound effects and procedural textures are generated at runtime. The Android build currently loads three.js r128 from a CDN, so an internet connection is required at launch.
 
 This repository is a modified mobile port of the original Operation Ironhold project by Prasenjit (StarKnightt). The original MIT license and attribution are preserved. See [CREDITS.md](CREDITS.md) for provenance and modification notes.
 
@@ -34,7 +32,7 @@ Click the page to start. The click is what grants pointer lock, so the game cann
 your mouse until you ask it to. Press `Esc` to release the pointer and pause, then click
 the overlay to resume.
 
-The Android port adds touch controls and a landscape immersive activity. Desktop keyboard and mouse controls remain supported.
+The Android port adds touch controls and a landscape immersive activity. Desktop keyboard and mouse controls remain supported. The Android app is currently a test build; a production-signed release requires a release keystore.
 
 ## Controls
 
@@ -124,7 +122,7 @@ ragdoll fall with the weapon coming loose.
 
 ## Everything is generated at runtime
 
-There are no image, audio or model files anywhere in this repository.
+The world, audio and 3D models are generated at runtime. Repository screenshots are used for documentation and the mobile menu artwork.
 
 Concrete, corrugated steel, plywood, rust, brick and chain link are painted into canvases at
 load, down to the stencilled shipping marks on the container flanks. Weapons, hands and
