@@ -1,0 +1,66 @@
+/* Operation Ironhold: persistent mobile settings and HUD layout editor. */
+(() => {
+ 'use strict';
+ const STORE='ironhold.mobile.settings.v1', defaults={sensitivity:1,quality:'balanced',touchScale:1,layout:{}};
+ let settings={...defaults};
+ try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');settings={...defaults,...s,layout:{...(s.layout||{})}};}catch(_){}
+ const $=id=>document.getElementById(id), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(settings));}catch(_){}};
+ const link=document.createElement('link');link.rel='stylesheet';link.href='assets/game-hud/mobile-settings.css';document.head.appendChild(link);
+ window.ihSensitivityMultiplier=settings.sensitivity;
+ try{const originalUpdatePlayer=updatePlayer;updatePlayer=function(dt){mouseDX*=window.ihSensitivityMultiplier||1;mouseDY*=window.ihSensitivityMultiplier||1;return originalUpdatePlayer(dt);};}catch(e){console.warn('[Ironhold] sensitivity hook:',e);}
+ function applyQuality(){
+  const p={performance:{ratio:.72,shadows:false},balanced:{ratio:.88,shadows:false},quality:{ratio:1,shadows:true}}[settings.quality]||{ratio:.88,shadows:false};
+  try{const cap=(typeof IS_MOBILE_RENDER!=='undefined'&&IS_MOBILE_RENDER)?1:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio||1,cap)*p.ratio);renderer.shadowMap.enabled=p.shadows&&!(typeof IS_MOBILE_RENDER!=='undefined'&&IS_MOBILE_RENDER);renderer.shadowMap.needsUpdate=true;dispatchEvent(new Event('resize'));}catch(e){console.warn('[Ironhold] graphics preset:',e);}
+ }
+ const movable='#movePad,#knifeBtn,#adsBtn,#sprintBtn,#crouchBtn,#fireBtn,#ihGrenade,#ihAmmoPanel,#ihTopActions,#ihWeaponTray';
+ function applyScale(){['movePad','knifeBtn','adsBtn','sprintBtn','crouchBtn','fireBtn','ihGrenade','ihAmmoPanel','ihTopActions','ihWeaponTray'].forEach(id=>{const el=$(id);if(el)el.style.scale=String(settings.touchScale);});}
+ function applyLayout(){Object.entries(settings.layout||{}).forEach(([id,p])=>{const el=$(id);if(el&&p){el.style.left=(p.x*100)+'%';el.style.top=(p.y*100)+'%';el.style.right='auto';el.style.bottom='auto';}});}
+ applyQuality();applyScale();applyLayout();
+
+ const splash=document.createElement('div');splash.id='ihPatriotSplash';
+ splash.innerHTML='<div class="k">VOREX STUDIOS PRESENTS</div><div class="line"></div><h1>تقدیم به تمام مردم ایران</h1><p>OPERATION IRONHOLD</p><button id="ihSplashContinue" type="button">ادامه</button>';
+ document.body.appendChild(splash);
+ const start=$('ihStart');if(start)start.classList.add('ih-hidden');
+ let splashDone=false;
+ function closeSplash(){if(splashDone)return;splashDone=true;splash.classList.add('out');setTimeout(()=>{splash.remove();if(start&&!(typeof G!=='undefined'&&G.started))start.classList.remove('ih-hidden');},720);}
+ $('ihSplashContinue').addEventListener('click',closeSplash);setTimeout(closeSplash,2600);
+
+ const overlay=document.createElement('div');overlay.id='ihSettingsOverlay';overlay.className='hidden';
+ overlay.innerHTML='<section id="ihSettingsPanel" dir="rtl"><h2>تنظیمات بازی</h2>'+
+ '<div class="ih-setrow"><label for="ihSensitivity">حساسیت دوربین<small>سرعت چرخش دید و نشانه‌گیری</small></label><output id="ihSensitivityValue"></output><input id="ihSensitivity" type="range" min="0.5" max="2.5" step="0.1"></div>'+
+ '<div class="ih-setrow"><label for="ihQuality">کیفیت گرافیک<small>حالت سبک برای گوشی‌های ضعیف‌تر</small></label><select id="ihQuality"><option value="performance">عملکرد بالا · سبک</option><option value="balanced">متعادل · پیشنهادی</option><option value="quality">کیفیت بالاتر · سنگین‌تر</option></select></div>'+
+ '<div class="ih-setrow"><label for="ihTouchScale">اندازه دکمه‌های لمسی</label><output id="ihTouchScaleValue"></output><input id="ihTouchScale" type="range" min="0.75" max="1.35" step="0.05"></div>'+
+ '<div class="ih-setactions"><button id="ihEditLayout" type="button">تغییر جای دکمه‌ها</button><button id="ihResetSettings" type="button">بازنشانی</button><button id="ihSaveSettings" class="primary" type="button">ذخیره تنظیمات</button><button id="ihCloseSettings" type="button">بازگشت</button></div></section>';
+ document.body.appendChild(overlay);
+ const sens=$('ihSensitivity'),quality=$('ihQuality'),size=$('ihTouchScale');
+ function sync(){sens.value=settings.sensitivity;$('ihSensitivityValue').textContent=Number(settings.sensitivity).toFixed(1)+'×';quality.value=settings.quality;size.value=settings.touchScale;$('ihTouchScaleValue').textContent=Math.round(settings.touchScale*100)+'٪';}
+ sync();
+ sens.addEventListener('input',()=>{settings.sensitivity=Number(sens.value);window.ihSensitivityMultiplier=settings.sensitivity;$('ihSensitivityValue').textContent=settings.sensitivity.toFixed(1)+'×';});
+ quality.addEventListener('change',()=>{settings.quality=quality.value;applyQuality();});
+ size.addEventListener('input',()=>{settings.touchScale=Number(size.value);applyScale();$('ihTouchScaleValue').textContent=Math.round(settings.touchScale*100)+'٪';});
+ let fromPause=false;
+ function openSettings(paused){fromPause=!!paused;sync();overlay.classList.remove('hidden');}
+ function closeSettings(){overlay.classList.add('hidden');if(fromPause&&typeof G!=='undefined'&&G.paused&&$('ihPauseScreen'))$('ihPauseScreen').classList.remove('ih-hidden');fromPause=false;}
+ function addButton(parent,id,paused){if(!parent||$(id))return;const b=document.createElement('button');b.id=id;b.type='button';b.className='ih-btn';b.textContent='تنظیمات';parent.appendChild(b);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(paused)$('ihPauseScreen').classList.add('ih-hidden');openSettings(paused);});}
+ addButton(start&&start.querySelector('.ih-menu'),'ihMenuSettings',false);
+ addButton($('ihPauseScreen')&&$('ihPauseScreen').querySelector('.ih-menu'),'ihPauseSettings',true);
+ $('ihSaveSettings').addEventListener('click',()=>{save();closeSettings();});
+ $('ihCloseSettings').addEventListener('click',closeSettings);
+ $('ihResetSettings').addEventListener('click',()=>{settings={...defaults,layout:{}};window.ihSensitivityMultiplier=1;applyQuality();applyScale();document.querySelectorAll(movable).forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';});sync();save();});
+
+ const bar=document.createElement('div');bar.id='ihLayoutBar';bar.hidden=true;bar.innerHTML='<button id="ihLayoutCancel" type="button">لغو</button><button id="ihLayoutSave" class="primary" type="button">ذخیره چیدمان</button>';document.body.appendChild(bar);
+ let editing=false,drag=null,oldLayout=null;
+ function enterEditor(){oldLayout=JSON.parse(JSON.stringify(settings.layout||{}));overlay.classList.add('hidden');editing=true;document.body.classList.add('ih-layout-edit');if($('ihHud'))$('ihHud').style.display='block';if($('mobileControls'))$('mobileControls').style.display='block';bar.hidden=false;applyLayout();}
+ function leaveEditor(commit){
+  editing=false;drag=null;document.body.classList.remove('ih-layout-edit');bar.hidden=true;
+  if(commit){const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;settings.layout={};document.querySelectorAll(movable).forEach(el=>{const r=el.getBoundingClientRect();settings.layout[el.id]={x:clamp((r.left+r.width/2)/w,0,1),y:clamp((r.top+r.height/2)/h,0,1)};el.style.left=(settings.layout[el.id].x*100)+'%';el.style.top=(settings.layout[el.id].y*100)+'%';el.style.right='auto';el.style.bottom='auto';});save();}
+  else{settings.layout=oldLayout||{};document.querySelectorAll(movable).forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';});applyLayout();}
+  if(!(typeof G!=='undefined'&&G.started)){if($('ihHud'))$('ihHud').style.display='none';if($('mobileControls'))$('mobileControls').style.display='';}
+  overlay.classList.remove('hidden');
+ }
+ $('ihEditLayout').addEventListener('click',enterEditor);$('ihLayoutSave').addEventListener('click',()=>leaveEditor(true));$('ihLayoutCancel').addEventListener('click',()=>leaveEditor(false));
+ document.addEventListener('pointerdown',e=>{if(!editing)return;const el=e.target.closest(movable);if(!el)return;e.preventDefault();e.stopImmediatePropagation();const r=el.getBoundingClientRect();drag={id:el.id,pointer:e.pointerId,dx:e.clientX-r.left-r.width/2,dy:e.clientY-r.top-r.height/2,w:document.documentElement.clientWidth,h:document.documentElement.clientHeight};},true);
+ document.addEventListener('pointermove',e=>{if(!editing||!drag||e.pointerId!==drag.pointer)return;e.preventDefault();const el=$(drag.id),x=clamp((e.clientX-drag.dx)/drag.w,.02,.98),y=clamp((e.clientY-drag.dy)/drag.h,.03,.97);el.style.left=(x*100)+'%';el.style.top=(y*100)+'%';el.style.right='auto';el.style.bottom='auto';},true);
+ const endDrag=e=>{if(drag&&e.pointerId===drag.pointer)drag=null;};document.addEventListener('pointerup',endDrag,true);document.addEventListener('pointercancel',endDrag,true);addEventListener('blur',()=>{drag=null;});
+})();
