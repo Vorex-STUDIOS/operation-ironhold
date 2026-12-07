@@ -43,4 +43,62 @@
 #ihSkinSwatches button.selected{border:2px solid #f0bd55;box-shadow:0 0 0 2px #f0bd5533}
 #ihSkinSwatches span{display:block;width:100%;height:100%;border-radius:5px}
 
-#ihStart{background:linear-gradient(90deg,rgba(5,9,14,.94),rgba(5,9,14,.70) 52%,rgba(5,9,14,.92)),url("../../screenshots/gameplay.jpg") center/cover no-repeat}
+#ihStart{background:linear-gradient(90deg,rgba(4,8,13,.96),rgba(5,9,14,.76) 55%,rgba(5,9,14,.55)),url("../../screenshots/gameplay.jpg") center/cover no-repeat}
+#ihStart.ih-overlay{padding:clamp(7px,2vh,18px);overflow-y:auto;overscroll-behavior:contain;align-items:center}
+#ihStart .ih-home{width:min(900px,96vw);max-height:calc(100dvh - 14px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(14px,2.4vh,24px) clamp(16px,3vw,34px);border:1px solid #ffffff30;border-radius:18px;background:linear-gradient(135deg,rgba(19,27,36,.97),rgba(8,13,20,.96));box-shadow:0 18px 70px #000b;text-align:right}
+.ih-home-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff20;padding-bottom:10px}
+.ih-home .ih-brand{justify-content:flex-start;gap:10px;margin:0}
+.ih-home .ih-mark{width:38px;height:38px;border-radius:7px}
+.ih-online-state{font-size:11px;color:#c6d0d9;white-space:nowrap}.ih-online-state i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5ad38;margin-left:6px;box-shadow:0 0 10px #e5ad38}
+.ih-home-copy{padding:clamp(8px,2vh,18px) 0 5px}
+.ih-home-kicker{font-size:10px;letter-spacing:2px;color:#e5b34e;margin-bottom:5px}
+.ih-home-copy h1{font-size:clamp(24px,5vh,42px);line-height:1.1;margin:0 0 4px;direction:ltr;text-align:right}
+.ih-home-copy h1 em{font-style:normal;color:#e5ad38}
+.ih-home-copy p{font-size:clamp(11px,1.8vh,14px);color:#c6d0d9;line-height:1.7;margin:0}
+.ih-menu-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin:8px 0}
+#ihModePicker,#ihMapPicker{min-width:0;margin:0;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
+#ihMapPicker .ih-map-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#ihMapPicker .ih-map-card{padding:6px}
+#ihMapPicker .ih-map-card svg{max-height:72px}
+#ihMapPicker .ih-map-sub{font-size:9px}
+#ihModePicker select{font-size:12px;min-height:40px}
+.ih-home-actions{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:9px;margin-top:8px}
+.ih-home-actions .ih-btn{margin:0;min-width:0;min-height:48px;padding:8px 10px;font-size:clamp(12px,1.9vh,15px);border-radius:10px}
+.ih-home-actions .ih-btn span{margin-left:5px}
+.ih-home-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:8px;border-top:1px solid #ffffff16;color:#82909d;font-size:9px;letter-spacing:1px}
+.ih-settings-backdrop{position:fixed;inset:0;z-index:9100;display:grid;place-items:center;padding:10px;background:#05080df2;overflow:auto}
+.ih-arsenal-panel{width:min(760px,96vw);max-height:calc(100dvh - 20px);overflow:auto;padding:clamp(13px,2.4vh,22px);border:1px solid #687786;border-radius:16px;background:linear-gradient(145deg,#202a35,#0b1118);box-shadow:0 18px 60px #000b}
+.ih-arsenal-panel header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20;padding-bottom:9px}
+.ih-arsenal-panel header small{font-size:9px;letter-spacing:2px;color:#e8b34b}.ih-arsenal-panel h2{margin:3px 0 0;font-size:23px}
+#ihArsenalClose{width:36px;height:36px;border:1px solid #718092;border-radius:8px;font-size:26px}
+.ih-arsenal-note{margin:10px 0;color:#b9c4cf;font-size:12px}
+.ih-weapon-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ih-weapon-card{min-width:0;padding:8px;border:1px solid #596675;border-radius:11px;background:#121b25;color:#fff;text-align:center}
+.ih-weapon-card.selected{border-color:#e8b34b;background:#28333d;box-shadow:0 0 0 1px #e8b34b55}
+.ih-weapon-art{display:grid;place-items:center;height:56px;color:#d9e0e6;background:linear-gradient(135deg,#263442,#111820);border-radius:7px}
+.ih-weapon-art svg{width:95%;height:48px}
+.ih-weapon-card b,.ih-weapon-card small,.ih-weapon-card i{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ih-weapon-card b{font-size:11px;margin-top:5px}.ih-weapon-card small{font-size:10px;color:#b6c1cb;margin-top:3px}.ih-weapon-card i{font-style:normal;font-size:9px;color:#e8b34b;margin-top:5px}
+.ih-skin-heading{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:14px 0 8px}.ih-skin-heading b{font-size:14px}.ih-skin-heading small{font-size:10px;color:#9eabb7}
+.ih-arsenal-skins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.ih-arsenal-skin{padding:7px 4px;border:1px solid #596675;border-radius:9px;background:#121b25;color:#fff}
+.ih-arsenal-skin.selected{border-color:#e8b34b;box-shadow:0 0 0 1px #e8b34b55}
+.ih-arsenal-skin span{display:block;height:25px;border-radius:5px;margin-bottom:5px}.ih-arsenal-skin b{font-size:10px}
+.ih-arsenal-panel>.ih-btn{margin-top:13px}
+@media(max-height:440px){
+ #ihStart.ih-overlay{padding:5px}
+ #ihStart .ih-home{padding:10px 14px;max-height:calc(100dvh - 10px)}
+ .ih-home-copy{padding:7px 0 2px}.ih-home-copy h1{font-size:clamp(21px,6vh,30px)}
+ .ih-home-copy p{font-size:10px}
+ .ih-home .ih-brand .ih-mark{width:30px;height:30px;font-size:21px}
+ .ih-home-actions .ih-btn{min-height:39px;margin:0}
+ #ihMapPicker .ih-map-card svg{max-height:48px}
+ .ih-home-foot{margin-top:7px;padding-top:5px}
+}
+@media(max-width:620px){
+ .ih-menu-options{grid-template-columns:1fr}
+ .ih-home-actions{grid-template-columns:1fr 1fr}
+ .ih-home-actions #ihDeploy{grid-column:1/-1}
+ .ih-weapon-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ih-arsenal-skins{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
