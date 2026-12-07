@@ -1,7 +1,7 @@
 /* Operation Ironhold: persistent mobile settings and HUD layout editor. */
 (() => {
  'use strict';
- const STORE='ironhold.mobile.settings.v1', defaults={sensitivity:1,quality:'balanced',touchScale:1,layout:{}};
+ const STORE='ironhold.mobile.settings.v1', defaults={sensitivity:1,quality:'balanced',touchScale:1,mode:'mission',layout:{}};
  let settings={...defaults};
  try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');settings={...defaults,...s,layout:{...(s.layout||{})}};}catch(_){}
  const $=id=>document.getElementById(id), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -17,6 +17,7 @@
  function applyScale(){['movePad','knifeBtn','adsBtn','sprintBtn','crouchBtn','fireBtn','ihGrenade','ihAmmoPanel','ihTopActions','ihWeaponTray'].forEach(id=>{const el=$(id);if(el)el.style.scale=String(settings.touchScale);});}
  function applyLayout(){Object.entries(settings.layout||{}).forEach(([id,p])=>{const el=$(id);if(el&&p){el.style.left=(p.x*100)+'%';el.style.top=(p.y*100)+'%';el.style.right='auto';el.style.bottom='auto';}});}
  applyQuality();applyScale();applyLayout();
+ window.ihGameMode=settings.mode||'mission';
 
  const splash=document.createElement('div');splash.id='ihPatriotSplash';
  splash.innerHTML='<div class="k">VOREX STUDIOS PRESENTS</div><div class="line"></div><h1>تقدیم به تمام مردم ایران</h1><p>OPERATION IRONHOLD</p><button id="ihSplashContinue" type="button">ادامه</button>';
@@ -45,6 +46,14 @@
  function addButton(parent,id,paused){if(!parent||$(id))return;const b=document.createElement('button');b.id=id;b.type='button';b.className='ih-btn';b.textContent='تنظیمات';parent.appendChild(b);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(paused)$('ihPauseScreen').classList.add('ih-hidden');openSettings(paused);});}
  addButton(start&&start.querySelector('.ih-menu'),'ihMenuSettings',false);
  addButton($('ihPauseScreen')&&$('ihPauseScreen').querySelector('.ih-menu'),'ihPauseSettings',true);
+ const deploy=$('ihDeploy');
+ if(deploy){
+  const modeBox=document.createElement('div');modeBox.id='ihModePicker';modeBox.dir='rtl';
+  modeBox.innerHTML='<label for="ihModeSelect">حالت بازی</label><select id="ihModeSelect"><option value="mission">ماموریت اصلی · ۱۰ دشمن</option><option value="survival">بقا · ۳ موج دشمن</option></select>';
+  deploy.parentNode.insertBefore(modeBox,deploy);
+  $('ihModeSelect').value=settings.mode||'mission';
+  $('ihModeSelect').addEventListener('change',()=>{settings.mode=$('ihModeSelect').value;window.ihGameMode=settings.mode;save();});
+ }
  $('ihSaveSettings').addEventListener('click',()=>{save();closeSettings();});
  $('ihCloseSettings').addEventListener('click',closeSettings);
  $('ihResetSettings').addEventListener('click',()=>{settings={...defaults,layout:{}};window.ihSensitivityMultiplier=1;applyQuality();applyScale();document.querySelectorAll(movable).forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';});sync();save();});
