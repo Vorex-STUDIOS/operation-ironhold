@@ -102,3 +102,72 @@
  .ih-weapon-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  .ih-arsenal-skins{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+
+/* Responsive lobby / armory pass — keep every menu control inside the phone viewport. */
+#ihStart.ih-overlay{
+  position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+  min-width:0;min-height:0;padding:clamp(6px,1.8vh,16px);
+  display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;
+  box-sizing:border-box;
+}
+#ihStart .ih-home{
+  width:min(1040px,96vw);max-width:100%;
+  max-height:calc(100dvh - 12px);min-width:0;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  margin:auto;padding:clamp(10px,2vh,22px) clamp(12px,2.4vw,28px);
+  box-sizing:border-box;
+}
+#ihStart .ih-home *{min-width:0;box-sizing:border-box}
+#ihStart .ih-home-head{flex-wrap:wrap}
+#ihStart .ih-home-copy h1{font-size:clamp(21px,min(4.4vw,7.2vh),42px);overflow-wrap:anywhere}
+#ihStart .ih-home-copy p{max-width:70ch}
+#ihStart .ih-menu-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(7px,1.2vw,12px)}
+#ihStart #ihModePicker,#ihStart #ihMapPicker{width:100%;min-width:0}
+#ihStart #ihMapPicker .ih-map-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ihStart #ihMapPicker .ih-map-card{min-width:0;overflow:hidden}
+#ihStart .ih-home-actions{display:grid;grid-template-columns:minmax(1.25fr,1.3fr) repeat(2,minmax(0,1fr));gap:8px}
+#ihStart .ih-home-actions .ih-btn{width:100%;min-width:0;min-height:44px;margin:0;padding:8px 7px;white-space:normal;overflow-wrap:anywhere}
+#ihStart .ih-home-foot{flex-wrap:wrap}
+#ihArsenalOverlay{position:fixed;inset:0;width:100%;height:100%;height:100dvh;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:auto;box-sizing:border-box}
+#ihArsenalOverlay .ih-arsenal-panel{width:min(820px,100%);max-width:100%;max-height:calc(100dvh - 12px);min-width:0;overflow-x:hidden;overflow-y:auto;box-sizing:border-box}
+#ihArsenalOverlay .ih-weapon-cards,#ihArsenalOverlay .ih-arsenal-skins{min-width:0}
+#ihSettingsOverlay{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:auto;box-sizing:border-box}
+#ihSettingsPanel{width:min(560px,100%);max-width:100%;max-height:calc(100dvh - 12px);min-width:0;box-sizing:border-box}
+@media (max-height:520px) and (orientation:landscape){
+  #ihStart.ih-overlay{padding:5px}
+  #ihStart .ih-home{width:min(1050px,98vw);max-height:calc(100dvh - 10px);padding:8px 14px}
+  #ihStart .ih-home-head{padding-bottom:5px}
+  #ihStart .ih-home .ih-brand{gap:7px}
+  #ihStart .ih-home .ih-mark{width:29px;height:29px;font-size:19px}
+  #ihStart .ih-home-copy{padding:5px 0 2px}
+  #ihStart .ih-home-copy h1{font-size:clamp(20px,5.6vh,30px);margin:2px 0}
+  #ihStart .ih-home-copy p{font-size:10px;line-height:1.35}
+  #ihStart .ih-home-kicker{font-size:9px;margin-bottom:2px}
+  #ihStart .ih-menu-options{gap:6px}
+  #ihStart #ihModePicker,#ihStart #ihMapPicker{padding:6px;margin:0}
+  #ihStart #ihMapPicker .ih-map-cards{gap:5px;margin:5px 0 0}
+  #ihStart #ihMapPicker .ih-map-card{padding:4px}
+  #ihStart #ihMapPicker .ih-map-card svg{height:42px;max-height:42px}
+  #ihStart #ihMapPicker .ih-map-title{font-size:10px}
+  #ihStart #ihMapPicker .ih-map-sub{font-size:8px;line-height:1.25}
+  #ihStart #ihModePicker select{min-height:34px;padding:5px;font-size:11px}
+  #ihStart .ih-home-actions{margin-top:6px;gap:6px}
+  #ihStart .ih-home-actions .ih-btn{min-height:36px;font-size:11px;padding:5px}
+  #ihStart .ih-home-foot{margin-top:5px;padding-top:4px;font-size:8px}
+}
+@media (max-width:700px){
+  #ihStart .ih-menu-options{grid-template-columns:minmax(0,1fr)}
+  #ihStart .ih-home{width:min(620px,96vw)}
+  #ihStart .ih-home-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ihStart .ih-home-actions #ihDeploy{grid-column:1/-1}
+  #ihStart #ihMapPicker .ih-map-card svg{max-height:78px}
+}
+@media (max-width:700px) and (orientation:landscape){
+  #ihStart .ih-menu-options{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #ihStart .ih-home-actions{grid-template-columns:1.25fr 1fr 1fr}
+  #ihStart .ih-home-actions #ihDeploy{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  #ihPatriotSplash,#ihStart *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
