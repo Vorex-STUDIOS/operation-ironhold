@@ -196,7 +196,7 @@
  actions.innerHTML='';actions.append(saveButton,closeButton);
  const brightness=$('ihBrightness'),volume=$('ihVolume'),effects=$('ihEffects');
  function applyBrightness(){const v=Number(settings.brightness||1);const canvas=document.getElementById('c');if(canvas)canvas.style.filter='brightness('+v+')';if($('ihBrightnessValue'))$('ihBrightnessValue').textContent=Math.round(v*100)+'٪';}
- function applyVolume(){if(window.SFX&&typeof SFX.setVolume==='function')SFX.setVolume(Number(settings.volume===undefined?.85:settings.volume));if($('ihVolumeValue'))$('ihVolumeValue').textContent=Math.round((settings.volume===undefined?.85:settings.volume)*100)+'٪';}
+ function applyVolume(){const v=Number(settings.volume===undefined?.85:settings.volume);window.ihSavedSfxVolume=v;if(typeof SFX!=='undefined'&&typeof SFX.setVolume==='function')SFX.setVolume(v);if($('ihVolumeValue'))$('ihVolumeValue').textContent=Math.round(v*100)+'٪';}
  if(brightness){brightness.value=settings.brightness||1;brightness.addEventListener('input',()=>{settings.brightness=Number(brightness.value);applyBrightness();});}
  if(volume){volume.value=settings.volume===undefined?.85:settings.volume;volume.addEventListener('input',()=>{settings.volume=Number(volume.value);applyVolume();});}
  if(effects){effects.value=settings.effects||'high';effects.addEventListener('change',()=>{settings.effects=effects.value;applyQuality();});}
