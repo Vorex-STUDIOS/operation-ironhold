@@ -6,7 +6,8 @@
 <title>VOREX STUDIOS — OPERATION IRONHOLD</title>
 <meta name="description" content="Ten hostiles hold a container yard. You have three minutes. The entire game — world, weapons, AI and audio — is one 290 KB HTML file with no build step and no asset files.">
 <meta name="author" content="Vorex Studios">
-<meta name="theme-color" content="#0a0c0e">\n<meta name="application-name" content="Vorex Studios — Operation Ironhold">
+<meta name="theme-color" content="#0a0c0e">
+<meta name="application-name" content="Vorex Studios — Operation Ironhold">
 <link rel="canonical" href="https://starknightt.github.io/operation-ironhold/">
 
 <meta property="og:type" content="website">
@@ -22,8 +23,7 @@
 <meta property="og:image:alt" content="First-person view down a container yard, an M4 carbine firing at a hostile, with minimap, timer and ammo counter on the HUD.">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@Star_Knight12">
-<meta name="twitter:creator" content="@Star_Knight12">
+
 <meta name="twitter:title" content="Operation Ironhold — a first-person shooter in one HTML file">
 <meta name="twitter:description" content="Ten hostiles hold a container yard. You have three minutes. The entire game — world, weapons, AI and audio — is one 290 KB HTML file with no build step and no asset files.">
 <meta name="twitter:image" content="https://starknightt.github.io/operation-ironhold/og.jpg">
@@ -222,8 +222,9 @@
     cursor:pointer;align-items:flex-start;justify-content:center;
     padding:clamp(14px,3.5vh,40px) clamp(28px,7vw,110px);
     background:
-      linear-gradient(180deg,rgba(3,5,7,.78) 0%,rgba(3,5,7,0) 26%,rgba(3,5,7,0) 82%,rgba(3,5,7,.55) 100%),
-      linear-gradient(95deg,rgba(4,6,9,.94) 0%,rgba(4,6,9,.86) 30%,rgba(4,6,9,.48) 56%,rgba(4,6,9,.16) 80%,rgba(4,6,9,.28) 100%);
+      linear-gradient(180deg,rgba(3,5,7,.58) 0%,rgba(3,5,7,.16) 45%,rgba(3,5,7,.82) 100%),
+      linear-gradient(90deg,rgba(4,6,9,.94) 0%,rgba(4,6,9,.68) 44%,rgba(4,6,9,.16) 100%),
+      url("screenshots/gameplay.jpg") center / cover no-repeat;
   }
   #startScreen .col{display:flex;flex-direction:column;align-items:flex-start;
     width:min(600px,62vw);max-height:100%;position:relative;z-index:1;}
@@ -275,7 +276,7 @@
   button.btn:active{transform:translateY(1px);}
 
   #pause{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
-    background:rgba(3,5,7,.72);z-index:15;}
+    background:rgba(3,5,7,.84);z-index:40;touch-action:manipulation;}
   #pause.on{display:flex;}
   #pause .t{font-size:34px;font-weight:800;letter-spacing:.3em;}
   #pause .s{font-size:11px;letter-spacing:.3em;color:rgba(223,230,236,.5);margin-top:12px;}
@@ -405,7 +406,8 @@
 <div id="pause"><div class="t">PAUSED</div><div class="s">TAP TO RESUME</div></div>
 
 <div class="screen" id="startScreen">
-  <div class="brand-mark"><span class="brand-symbol">V</span><span>VOREX <b>STUDIOS</b></span><i>TACTICAL DIVISION</i></div>\n  <div class="slug tl">IRONHOLD // SECTOR 7</div>
+  <div class="brand-mark"><span class="brand-symbol">V</span><span>VOREX <b>STUDIOS</b></span><i>TACTICAL DIVISION</i></div>
+  <div class="slug tl">IRONHOLD // SECTOR 7</div>
   <div class="slug tr">CONTAINER YARD 04<br>GRID 118-042</div>
   <div class="slug br">10 HOSTILES · 03:00 ON THE CLOCK</div>
   <div class="col">
@@ -425,8 +427,9 @@
       <div class="key"><kbd>V</kbd> <span>FIRE MODE</span></div>
       <div class="key"><kbd>ESC</kbd> <span>PAUSE</span></div>
     </div>
-    <div class="cta">PRESS TO START</div>
+    <div class="cta">TAP TO DEPLOY</div>
     <div class="hint">ELIMINATE ALL 10 HOSTILES BEFORE THE CLOCK RUNS OUT</div>
+    <div class="legal-credit">VOREX STUDIOS MOBILE EDITION · ORIGINAL GAME BY PRASENJIT (STARKNIGHTT) · MIT LICENSE</div>
   </div>
 </div>
 
@@ -459,7 +462,8 @@
 /* ------------------------------ error trap ------------------------------ */
 (function(){
   const box = document.getElementById('err');
-  function show(msg){ box.style.display='block'; box.textContent += msg + "\n"; }
+  function show(msg){ box.style.display='block'; box.textContent += msg + "
+"; }
   window.addEventListener('error', e => show('⛔ ' + e.message + '  @' + (e.lineno||'?')));
   window.addEventListener('unhandledrejection', e => show('⛔ ' + e.reason));
 })();
@@ -4777,7 +4781,8 @@ function drawMinimap(){
 /* =========================================================================
    13. INPUT
    ========================================================================= */
-const IS_TOUCH_DEVICE = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;\nconst keys = Object.create(null);
+const IS_TOUCH_DEVICE = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+const keys = Object.create(null);
 let mouseDX=0, mouseDY=0;
 const SENS = 0.0022;
 let sensScale = 1;              // shrinks with ADS zoom so aim stays 1:1 on screen
@@ -4839,6 +4844,7 @@ document.addEventListener('pointerlockchange', ()=>{
   }
 });
 function requestLock(){
+  if (IS_TOUCH_DEVICE){ G.paused=false; G.running=true; UI.pause.classList.remove('on'); return; }
   const p = document.body.requestPointerLock();
   if (p && p.catch) p.catch(()=>{});
   /* a denied request fires no pointerlockchange, which would leave the round
@@ -6384,7 +6390,7 @@ function startGame(){
   UI.endScreen.classList.add('hide');
   UI.hud.classList.add('on');
   G.started=true; G.running=true; G.over=false;
-  requestLock();
+  if (IS_TOUCH_DEVICE){ G.paused=false; UI.pause.classList.remove('on'); } else { requestLock(); }
 }
 function restart(){
   UI.endScreen.classList.add('hide');
@@ -6581,7 +6587,9 @@ requestAnimationFrame(frame);
  <button class="mBtn" id="jumpBtn">JUMP</button>
  <button class="mBtn" id="sprintBtn">RUN</button>
  <button class="mBtn" id="crouchBtn">CROUCH</button>
- <button class="mBtn" id="weaponBtn">WEAPON</button>\n <button class="mBtn" id="pauseBtn">Ⅱ</button>
+ <button class="mBtn" id="weaponBtn">WEAPON</button>
+ <button class="mBtn" id="pauseBtn">Ⅱ</button>
+ <button class="mBtn" id="pauseBtn">Ⅱ</button>
 </div>
 <script>
 (()=>{
