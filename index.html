@@ -46,7 +46,7 @@
     cursor:default;
     user-select:none;
   }
-  canvas{display:block;position:absolute;inset:0;}
+  canvas{display:block;position:absolute;inset:0;touch-action:none;}
   .mono{font-family:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;}
 
   /* ---------------- HUD ---------------- */
@@ -789,11 +789,12 @@ const SFX = (function(){
    ========================================================================= */
 const canvas   = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance', stencil:false });
-const DPR = Math.min(window.devicePixelRatio||1, 1.5);
+const IS_MOBILE_RENDER = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+const DPR = Math.min(window.devicePixelRatio||1, IS_MOBILE_RENDER ? 1.0 : 1.5);
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.autoClear = false;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !IS_MOBILE_RENDER;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const isGL2 = renderer.capabilities.isWebGL2;
 const MAXANISO = renderer.capabilities.getMaxAnisotropy();
@@ -859,9 +860,9 @@ function makeRT(w,h,depth){
 let sceneRT, bloomA, bloomB, RTW, RTH;
 /* The whole frame lands in an offscreen target that the composite pass
    upscales, so render resolution can float independently of the canvas. */
-let renderScale = 1.0;
 const SCALE_STEPS = [1.0, 0.88, 0.76, 0.64, 0.55];
-let scaleIdx = 0;
+let scaleIdx = IS_MOBILE_RENDER ? 2 : 0;
+let renderScale = SCALE_STEPS[scaleIdx];
 function allocTargets(){
   RTW = Math.max(2, Math.floor(innerWidth*DPR*renderScale));
   RTH = Math.max(2, Math.floor(innerHeight*DPR*renderScale));
@@ -6605,21 +6606,34 @@ requestAnimationFrame(frame);
  pad.addEventListener('pointerdown',e=>{e.preventDefault();joy=e.pointerId;pad.setPointerCapture(joy);updateJoy(e)});
  pad.addEventListener('pointermove',e=>{if(e.pointerId===joy){e.preventDefault();updateJoy(e)}});
  pad.addEventListener('pointerup',e=>{if(e.pointerId===joy)clearJoy()});
- pad.addEventListener('pointercancel',clearJoy);
- const hold=(id,code)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('active');setKey(code,true)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{b.classList.remove('active');setKey(code,false)}))};
+ pad.addEventListener('pointercancel',clearJoy);pad.addEventListener('lostpointercapture',clearJoy);
+ const hold=(id,code)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('active');setKey(code,true)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{b.classList.remove('active');setKey(code,false)}))};
  hold('jumpBtn','Space');hold('sprintBtn','ShiftLeft');hold('crouchBtn','ControlLeft');
  const fireBtn=document.getElementById('fireBtn');
- fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();fire=true;player.triggerHeld=true;player.clickBuf=.12;fireBtn.classList.add('active')});
+ fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();fireBtn.setPointerCapture(e.pointerId);fire=true;player.triggerHeld=true;player.clickBuf=.12;fireBtn.classList.add('active')});
  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>fireBtn.addEventListener(t,()=>{fire=false;player.triggerHeld=false;player.triggerReleased=true;fireBtn.classList.remove('active')}));
  document.getElementById('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)startReload()});
  document.getElementById('adsBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)toggleADS()});
  document.getElementById('weaponBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)switchWeapon((player.weapon+1)%WEAPONS.length)});
   document.getElementById('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(!G.started||G.over)return;G.paused=!G.paused;G.running=!G.paused;UI.pause.classList.toggle('on',G.paused);if(G.paused)SFX.suspend();else SFX.resume()});
   UI.pause.addEventListener('pointerdown',e=>{if(IS_TOUCH_DEVICE&&G.started&&!G.over){e.preventDefault();G.paused=false;G.running=true;UI.pause.classList.remove('on');SFX.resume()}});
- document.addEventListener('pointerdown',e=>{if(!root.contains(e.target))return;if(e.target===pad||e.target.closest('.mBtn'))return;look=e.pointerId;lastLook={x:e.clientX,y:e.clientY};try{root.setPointerCapture(look)}catch(_){}});
- document.addEventListener('pointermove',e=>{if(look!==e.pointerId||!lastLook)return;const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;mouseDX+=dx*1.35;mouseDY+=dy*1.35;lastLook={x:e.clientX,y:e.clientY}});
+ // Camera look belongs to the game surface, not the transparent controls layer.
+ // The previous root.contains() guard accidentally rejected every drag on the 3D canvas.
+ document.addEventListener('pointerdown',e=>{
+   if(!IS_TOUCH_DEVICE || !G.running || root.contains(e.target)) return;
+   if(e.target.closest && e.target.closest('button,a,input,select')) return;
+   look=e.pointerId;lastLook={x:e.clientX,y:e.clientY};
+   try{e.target.setPointerCapture(e.pointerId)}catch(_){}
+ },{passive:false});
+ document.addEventListener('pointermove',e=>{
+   if(look!==e.pointerId||!lastLook)return;
+   e.preventDefault();
+   const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;
+   mouseDX+=dx*1.8;mouseDY+=dy*1.8;
+   lastLook={x:e.clientX,y:e.clientY};
+ },{passive:false});
  const endLook=e=>{if(look===e.pointerId){look=null;lastLook=null}};
- document.addEventListener('pointerup',endLook);document.addEventListener('pointercancel',endLook);document.addEventListener('lostpointercapture',endLook);
+ document.addEventListener('pointerup',endLook);document.addEventListener('pointercancel',endLook);
  const sync=()=>{root.style.display=(G.started&&!G.over)?'block':'none';requestAnimationFrame(sync)};sync();
  window.addEventListener('blur',()=>{clearJoy();['Space','ShiftLeft','ControlLeft'].forEach(k=>setKey(k,false));if(fire){fire=false;player.triggerHeld=false}});
 })();
