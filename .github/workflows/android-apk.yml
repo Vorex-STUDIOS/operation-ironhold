@@ -29,6 +29,11 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Verify offline runtime assets
+        run: |
+          test -s vendor/three.min.js
+          grep -q 'src="vendor/three.min.js"' index.html
+          ! grep -q 'cdnjs.cloudflare.com/ajax/libs/three.js' index.html
       - name: Validate embedded JavaScript syntax
         run: |
           node - <<'NODE'
@@ -54,6 +59,8 @@ jobs:
           cp index.html www/index.html
           mkdir -p www/screenshots
           cp -r assets www/assets
+          mkdir -p www/vendor
+          cp -r vendor/three.min.js www/vendor/three.min.js
           cp screenshots/gameplay.jpg www/screenshots/gameplay.jpg
       - name: Configure landscape immersive Android activity
         run: |
