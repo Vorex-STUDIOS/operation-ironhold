@@ -191,7 +191,7 @@ jobs:
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text()
           if "signingConfigs {" not in source:
-              match = re.search(r"(?m)^\\s*buildTypes\\s*\\{", source)
+              match = re.search(r"(?m)^\s*buildTypes\s*\{", source)
               if not match:
                   raise SystemExit("Could not find buildTypes block in app/build.gradle")
               signing = '''
@@ -206,10 +206,10 @@ jobs:
               }
               '''
               source = source[:match.start()] + signing + source[match.start():]
-          if not re.search(r"(?s)buildTypes\\s*\\{\\s*release\\s*\\{[^}]*signingConfig\\s+signingConfigs\\.release", source):
+          if not re.search(r"(?s)buildTypes\s*\{\s*release\s*\{[^}]*signingConfig\s+signingConfigs\.release", source):
               source, count = re.subn(
-                  r"(buildTypes\\s*\\{\\s*release\\s*\\{)",
-                  r"\\1\\n            signingConfig signingConfigs.release",
+                  r"(buildTypes\s*\{\s*release\s*\{)",
+                  r"\1\n            signingConfig signingConfigs.release",
                   source, count=1
               )
               if count != 1:
