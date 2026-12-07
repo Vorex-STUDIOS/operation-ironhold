@@ -161,6 +161,24 @@
  '<div class="ih-setrow"><label for="ihWeaponSkin">ظاهر اسلحه‌ها<small>طرح رنگی مدل‌های فعلی سلاح</small></label><select id="ihWeaponSkin"><option value="factory">کارخانه‌ای · استاندارد</option><option value="desert">بیابانی · شنی</option><option value="woodland">جنگلی · سبز</option><option value="arctic">قطبی · روشن</option><option value="crimson">قرمز · تاکتیکی</option></select><div id="ihSkinSwatches"><button type="button" data-skin="factory" aria-label="کارخانه‌ای"><span style="background:linear-gradient(135deg,#444340,#77736b)"></span></button><button type="button" data-skin="desert" aria-label="بیابانی"><span style="background:linear-gradient(135deg,#9a845c,#c2a06a)"></span></button><button type="button" data-skin="woodland" aria-label="جنگلی"><span style="background:linear-gradient(135deg,#354638,#566044)"></span></button><button type="button" data-skin="arctic" aria-label="قطبی"><span style="background:linear-gradient(135deg,#c4c8ca,#8c999d)"></span></button><button type="button" data-skin="crimson" aria-label="قرمز"><span style="background:linear-gradient(135deg,#642c30,#4c3434)"></span></button></div></div><div class="ih-setrow"><label for="ihTouchScale">اندازه دکمه‌های لمسی</label><output id="ihTouchScaleValue"></output><input id="ihTouchScale" type="range" min="0.75" max="1.35" step="0.05"></div>'+
  '<div class="ih-setactions"><button id="ihEditLayout" type="button">تغییر جای دکمه‌ها</button><button id="ihResetSettings" type="button">بازنشانی</button><button id="ihSaveSettings" class="primary" type="button">ذخیره تنظیمات</button><button id="ihCloseSettings" type="button">بازگشت</button></div></section>';
  document.body.appendChild(overlay);
+ const arsenal=document.createElement('div');arsenal.id='ihArsenalOverlay';arsenal.className='ih-settings-backdrop ih-hidden';
+ arsenal.innerHTML='<section class="ih-arsenal-panel" dir="rtl"><header><div><small>LOADOUT / ARMORY</small><h2>زرادخانه</h2></div><button id="ihArsenalClose" type="button" aria-label="بستن">×</button></header><p class="ih-arsenal-note">سلاح شروع مأموریت را انتخاب کنید و ظاهر دلخواه را فعال کنید.</p><div id="ihWeaponCards" class="ih-weapon-cards"></div><div class="ih-skin-heading"><b>پوسته سلاح</b><small>انتخاب ظاهر برای تمام سلاح‌ها</small></div><div id="ihArsenalSkins" class="ih-arsenal-skins"></div><button id="ihArsenalDone" class="ih-btn ih-primary" type="button">تأیید تجهیزات</button></section>';
+ document.body.appendChild(arsenal);
+ const weaponCards=$('ihWeaponCards'),arsenalSkins=$('ihArsenalSkins');
+ const weaponNames=['M4 Carbine','KS-12 Shotgun','P-9 Pistol','SR-7 Sniper'];
+ const weaponPersian=['تفنگ تهاجمی','شات‌گان','کلت کمری','اسنایپر'];
+ function refreshArsenal(){
+  if(!weaponCards||!arsenalSkins)return;
+  weaponCards.innerHTML='';
+  WEAPONS.forEach((w,i)=>{const b=document.createElement('button');b.type='button';b.className='ih-weapon-card'+(player.weapon===i?' selected':'');b.innerHTML='<span class="ih-weapon-art"><svg viewBox="0 0 180 58" aria-hidden="true"><path d="M8 26h46l12-9h35l9 8h54v8h-48l-8 8H77l-9-8H8zM42 34l9 18h10l-5-18M117 34l-4 18h9l9-18" fill="currentColor"/><path d="M78 17v-8h16v8M18 22v-6h24" stroke="currentColor" stroke-width="4" fill="none"/></svg></span><b>'+weaponNames[i]+'</b><small>'+weaponPersian[i]+'</small><i>'+(player.weapon===i?'انتخاب‌شده':'انتخاب سلاح')+'</i>';b.addEventListener('click',()=>{player.weapon=i;updateAmmoUI();refreshArsenal();});weaponCards.appendChild(b);});
+  arsenalSkins.innerHTML='';
+  const palette=[['factory','استاندارد','#444340','#77736b'],['desert','بیابانی','#9a845c','#c2a06a'],['woodland','جنگلی','#354638','#566044'],['arctic','قطبی','#c4c8ca','#8c999d'],['crimson','قرمز','#642c30','#4c3434']];
+  palette.forEach(([id,label,a,b])=>{const el=document.createElement('button');el.type='button';el.className='ih-arsenal-skin'+(settings.skin===id?' selected':'');el.innerHTML='<span style="background:linear-gradient(135deg,'+a+','+b+')"></span><b>'+label+'</b>';el.addEventListener('click',()=>{skin.value=id;skin.dispatchEvent(new Event('change'));refreshArsenal();});arsenalSkins.appendChild(el);});
+ }
+ function openArsenal(){refreshArsenal();arsenal.classList.remove('ih-hidden');}
+ function closeArsenal(){arsenal.classList.add('ih-hidden');}
+ $('ihMenuArsenal').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openArsenal();});
+ $('ihArsenalClose').addEventListener('click',closeArsenal);$('ihArsenalDone').addEventListener('click',closeArsenal);
  const sens=$('ihSensitivity'),quality=$('ihQuality'),size=$('ihTouchScale'),skin=$('ihWeaponSkin');
  function refreshSkinSwatches(){document.querySelectorAll('#ihSkinSwatches button').forEach(b=>b.classList.toggle('selected',b.dataset.skin===(settings.skin||'factory')));}
  function sync(){sens.value=settings.sensitivity;$('ihSensitivityValue').textContent=Number(settings.sensitivity).toFixed(1)+'×';quality.value=settings.quality;skin.value=settings.skin||'factory';size.value=settings.touchScale;$('ihTouchScaleValue').textContent=Math.round(settings.touchScale*100)+'٪';refreshSkinSwatches();}
@@ -173,14 +191,14 @@
  let fromPause=false;
  function openSettings(paused){fromPause=!!paused;sync();overlay.classList.remove('hidden');}
  function closeSettings(){overlay.classList.add('hidden');if(fromPause&&typeof G!=='undefined'&&G.paused&&$('ihPauseScreen'))$('ihPauseScreen').classList.remove('ih-hidden');fromPause=false;}
- function addButton(parent,id,paused){if(!parent||$(id))return;const b=document.createElement('button');b.id=id;b.type='button';b.className='ih-btn';b.textContent='تنظیمات';parent.appendChild(b);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(paused)$('ihPauseScreen').classList.add('ih-hidden');openSettings(paused);});}
+ function addButton(parent,id,paused){if(!parent)return;let b=$(id);if(!b){b=document.createElement('button');b.id=id;b.type='button';b.className='ih-btn';b.textContent='تنظیمات';parent.appendChild(b);}b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(paused)$('ihPauseScreen').classList.add('ih-hidden');openSettings(paused);});}
  addButton(start&&start.querySelector('.ih-menu'),'ihMenuSettings',false);
  addButton($('ihPauseScreen')&&$('ihPauseScreen').querySelector('.ih-menu'),'ihPauseSettings',true);
  const deploy=$('ihDeploy');
  if(deploy){
   const modeBox=document.createElement('div');modeBox.id='ihModePicker';modeBox.dir='rtl';
   modeBox.innerHTML='<label for="ihModeSelect">حالت بازی</label><select id="ihModeSelect"><option value="mission">ماموریت اصلی · ۱۰ دشمن</option><option value="survival">بقا · ۳ موج دشمن</option></select>';
-  deploy.parentNode.insertBefore(modeBox,deploy);
+  const menuOptions=$('ihMenuOptions')||deploy.parentNode;menuOptions.appendChild(modeBox);
   $('ihModeSelect').value=settings.mode||'mission';
   $('ihModeSelect').addEventListener('change',()=>{settings.mode=$('ihModeSelect').value;window.ihGameMode=settings.mode;save();});
   const mapBox=document.createElement('div');mapBox.id='ihMapPicker';mapBox.dir='rtl';
@@ -194,7 +212,7 @@
    '<span class="ih-map-title">Desert Outpost</span><span class="ih-map-sub">پایگاه بیابانی · دانلودی</span></button></div>'+
    '<select id="ihMapSelect" class="ih-map-select"><option value="sector7">Sector 7</option><option value="desert">Desert Outpost</option></select>'+
    '<small id="ihMapStatus">نقشه بیابانی پس از دریافت، روی گوشی ذخیره می‌شود.</small>'
-  deploy.parentNode.insertBefore(mapBox,modeBox);
+  menuOptions.appendChild(mapBox);
   $('ihMapSelect').value=window.ihActiveMap||'sector7';$('ihMapSelect').disabled=!!window.ihMapBootLoading;
   const mapCards=Array.from(mapBox.querySelectorAll('.ih-map-card'));
   function refreshMapCards(){mapCards.forEach(card=>{const selected=card.dataset.map===(window.ihActiveMap||'sector7');card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));});}
