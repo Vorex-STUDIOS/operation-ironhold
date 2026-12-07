@@ -148,7 +148,7 @@
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;group.add(floor);worldSolid.push(floor);groundMesh.push(floor);
   function box(w,h,d,x,y,z,mat,color,solid=true,walkable=true){
    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;group.add(m);
-   if(solid){colliders.push({minX:x-w/2,maxX:x+w/2,minY:y,maxY:y+h,minZ:z-d/2,maxZ:z+d/2});worldSolid.push(m);if(walkable)groundMesh.push(m);mapRects.push({x,z,w,d,c:color||'#626a70'});}
+   if(solid){colliders.push({minX:x-w/2,maxX:x+w/2,minY:y,maxY:y+h,minZ:z-d/2,maxZ:z+d/2});worldSolid.push(m);if(walkable&&h<=1.8)groundMesh.push(m);mapRects.push({x,z,w,d,c:color||'#626a70'});}
    return m;
   }
   function barrel(x,z){
