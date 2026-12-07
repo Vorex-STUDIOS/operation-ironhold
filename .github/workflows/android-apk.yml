@@ -86,6 +86,56 @@ jobs:
               '''
               java.write_text(source)
           PY
+      - name: Brand Android app and generate launcher icons
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import math, struct, zlib
+          def png(path, size):
+              rows=[]
+              for y in range(size):
+                  row=bytearray([0])
+                  for x in range(size):
+                      nx=(x-size/2)/(size/2); ny=(y-size/2)/(size/2)
+                      r,g,b=(8,12,18)
+                      if nx*nx+ny*ny < .88:
+                          r,g,b=(13,20,29)
+                      # amber outer frame
+                      d=math.hypot(nx,ny)
+                      if .77 < d < .805:
+                          r,g,b=(255,179,64)
+                      # geometric V mark
+                      ax=abs(nx)
+                      in_left = (-.48 < ny < .46 and ax < (.10 + (ny+.48)*.50))
+                      in_right = (-.48 < ny < .46 and ax < (.10 + (ny+.48)*.50))
+                      # two diagonal amber strokes forming a strong V
+                      def segment(px,py,x1,y1,x2,y2,w):
+                          vx=x2-x1; vy=y2-y1
+                          t=max(0,min(1,((px-x1)*vx+(py-y1)*vy)/(vx*vx+vy*vy)))
+                          return math.hypot(px-(x1+t*vx),py-(y1+t*vy)) < w
+                      if segment(nx,ny,-.40,-.42,0,.42,.095) or segment(nx,ny,.40,-.42,0,.42,.095):
+                          r,g,b=(255,179,64)
+                      row.extend((r,g,b,255))
+                  rows.append(bytes(row))
+              raw=b''.join(rows)
+              def chunk(tag,data):
+                  return struct.pack('!I',len(data))+tag+data+struct.pack('!I',zlib.crc32(tag+data)&0xffffffff)
+              data=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!2I5B',size,size,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b'')
+              Path(path).parent.mkdir(parents=True,exist_ok=True)
+              Path(path).write_bytes(data)
+          for density,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              png(f'android/app/src/main/res/mipmap-{density}/ic_launcher.png',size)
+              png(f'android/app/src/main/res/mipmap-{density}/ic_launcher_round.png',size)
+          values=Path('android/app/src/main/res/values/strings.xml')
+          values.parent.mkdir(parents=True,exist_ok=True)
+          values.write_text('''<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">Vorex Studios: Ironhold</string></resources>\n''')
+          manifest=Path('android/app/src/main/AndroidManifest.xml')
+          xml=manifest.read_text()
+          xml=xml.replace('android:label="@string/app_name"', 'android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"')
+          if 'android:icon="@mipmap/ic_launcher"' not in xml:
+              xml=xml.replace('<application', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"')
+          manifest.write_text(xml)
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
