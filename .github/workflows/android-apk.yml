@@ -33,6 +33,43 @@ jobs:
         run: npm install
       - name: Create Android project
         run: npx cap add android
+      - name: Prepare branded web assets
+        run: |
+          cp index.html www/index.html
+          mkdir -p www/screenshots
+          cp screenshots/gameplay.jpg www/screenshots/gameplay.jpg
+      - name: Configure landscape immersive Android activity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          xml = manifest.read_text()
+          xml = re.sub(r'(<activity\\b[^>]*)(>)', lambda m: m.group(1) + (' android:screenOrientation="landscape"' if 'android:screenOrientation=' not in m.group(1) else '') + m.group(2), xml, count=1)
+          manifest.write_text(xml)
+          java = next(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          source = java.read_text()
+          if "hideSystemBars()" not in source:
+              source = source.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;")
+              source = source.rstrip()
+              source = source[:-1] + '''
+              @Override
+              public void onCreate(android.os.Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  hideSystemBars();
+              }
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) hideSystemBars();
+              }
+              private void hideSystemBars() {
+                  getWindow().getDecorView().setSystemUiVisibility(5894);
+              }
+              }
+              '''
+              java.write_text(source)
+          PY
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
