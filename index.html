@@ -680,6 +680,99 @@
  #crouchBtn{left:132px}
 }
 
+
+/* ===== FINAL HUD hierarchy pass: tuned for 1536x709 landscape ===== */
+#ihHud{--panel:rgba(9,15,23,.78);--edge:rgba(232,239,247,.22);--gold:#f2b544}
+.ih-topline{top:9px!important;left:16px!important;right:16px!important;height:62px!important;min-height:62px!important;padding:6px 16px!important;border-radius:8px!important;clip-path:none!important;box-shadow:0 6px 24px #0003;backdrop-filter:blur(10px)}
+.ih-brand-mini{font-size:14px!important;letter-spacing:1.2px}
+.ih-brand-mini>b{width:34px!important;height:34px!important;font-size:21px}
+.ih-brand-mini small{font-size:9px!important}
+.ih-objective{font-size:14px!important;line-height:1.3}
+.ih-objective small,.ih-clock small{font-size:9px!important;letter-spacing:2px}
+.ih-clock>b{font-size:28px!important}
+.ih-pause{width:48px!important;height:48px!important;border-radius:12px!important;font-size:23px!important}
+.ih-compass{top:82px!important;padding:5px 18px!important;gap:18px!important;border:1px solid #ffffff20;border-radius:6px;background:rgba(8,14,22,.58)!important;backdrop-filter:blur(8px)}
+#ihWeaponTray{top:92px!important;left:22px!important;gap:8px!important}
+.ih-weapon-slot{width:88px!important;height:70px!important;border-radius:13px!important;background:rgba(12,20,30,.78)!important;border:1px solid rgba(236,243,250,.24)!important;box-shadow:0 5px 18px #0004!important}
+.ih-weapon-slot svg{height:30px!important;width:92%!important;fill:#edf3fa!important}
+.ih-weapon-slot b{font-size:8px!important;letter-spacing:1px!important}
+.ih-weapon-slot.selected{border:1.5px solid var(--gold)!important;background:linear-gradient(145deg,rgba(174,121,42,.62),rgba(12,20,30,.9))!important;box-shadow:0 0 0 2px #f2b54420,0 6px 18px #0005!important}
+.ih-vitals{top:auto!important;bottom:clamp(164px,23vh,178px)!important;left:22px!important;width:220px!important;padding:10px 12px!important;border:1px solid var(--edge)!important;border-radius:12px!important;clip-path:none!important;background:var(--panel)!important;box-shadow:0 6px 20px #0004!important;backdrop-filter:blur(10px)}
+.ih-panel-head{font-size:11px!important;letter-spacing:.5px!important;margin-bottom:8px!important}
+.ih-panel-head small{font-size:9px!important}
+.ih-vitals .vital{height:18px!important;margin:6px 0!important}
+.ih-vitals .v-track{height:12px!important;border-radius:5px!important;overflow:hidden}
+.ih-vitals .v-num{font-size:10px!important}
+.ih-kills{top:104px!important;right:20px!important;min-width:210px;padding:9px 14px!important;border-radius:10px!important;border-right:3px solid var(--gold)!important;background:var(--panel)!important;box-shadow:0 5px 18px #0003;backdrop-filter:blur(9px)}
+.ih-kills small{font-size:9px!important;letter-spacing:1.5px!important}
+.ih-kills>b{font-size:28px!important}
+.ih-ammo{top:188px!important;right:20px!important;bottom:auto!important;min-width:210px!important;padding:10px 14px!important;border:1px solid var(--edge)!important;border-radius:12px!important;background:var(--panel)!important;box-shadow:0 5px 18px #0003;backdrop-filter:blur(9px)}
+.ih-ammo>small{font-size:9px!important;letter-spacing:1.4px!important}
+.ih-ammo-line>b{font-size:36px!important}
+.ih-ammo-line>span{font-size:17px!important}
+#movePad{left:24px!important;bottom:20px!important;width:132px!important;height:132px!important;border:2px solid #e6edf477!important;background:rgba(12,19,29,.56)!important;box-shadow:inset 0 0 0 8px #ffffff08,0 5px 18px #0004!important}
+#moveStick{left:calc(50% - 23px)!important;top:calc(50% - 23px)!important;width:46px!important;height:46px!important}
+#mobileControls .mBtn{min-width:58px!important;height:58px!important;border-radius:18px!important;padding:4px 8px!important;font-size:12px!important;background:rgba(16,25,37,.82)!important;border:1px solid #e2eaf477!important;box-shadow:0 5px 16px #0004!important;backdrop-filter:blur(8px)}
+#fireBtn{right:24px!important;bottom:20px!important;width:104px!important;height:104px!important;min-width:104px!important;border-radius:50%!important;font-size:14px!important;background:radial-gradient(circle at 35% 30%,rgba(198,61,68,.96),rgba(104,24,36,.94))!important;border:2px solid #f5a4a8!important;box-shadow:0 0 0 5px #d84a4a22,0 7px 22px #0005!important}
+#adsBtn{right:146px!important;bottom:38px!important}
+#reloadBtn{right:34px!important;bottom:146px!important}
+#jumpBtn{right:110px!important;bottom:146px!important}
+#sprintBtn{left:174px!important;bottom:24px!important}
+#crouchBtn{left:174px!important;bottom:94px!important}
+#weaponBtn,#pauseBtn{display:none!important}
+@media (orientation:landscape) and (max-height:520px){
+ .ih-topline{height:42px!important;min-height:42px!important;top:5px!important;padding:3px 9px!important}
+ .ih-brand-mini>b{width:27px!important;height:27px!important}
+ .ih-clock>b{font-size:20px!important}
+ .ih-pause{height:34px!important;width:38px!important}
+ .ih-compass{top:52px!important}
+ #ihWeaponTray{top:58px!important}
+ .ih-weapon-slot{height:52px!important;width:70px!important}
+ .ih-vitals{bottom:132px!important;width:190px!important}
+ .ih-kills{top:64px!important}
+ .ih-ammo{top:144px!important;min-width:170px!important}
+ #movePad{width:108px!important;height:108px!important;bottom:12px!important}
+ #fireBtn{width:78px!important;height:78px!important;min-width:78px!important;bottom:12px!important}
+ #reloadBtn,#jumpBtn{bottom:92px!important}
+ #sprintBtn{bottom:12px!important}
+ #crouchBtn{bottom:72px!important}
+ #adsBtn{bottom:20px!important}
+}
+@media (max-width:900px){
+ .ih-topline{left:8px!important;right:8px!important;top:6px!important;padding:4px 8px!important}
+ .ih-brand-mini{font-size:10px!important}
+ .ih-brand-mini>b{width:27px!important;height:27px!important}
+ .ih-objective{font-size:11px!important}
+ .ih-clock>b{font-size:20px!important}
+ #ihWeaponTray{left:10px!important;gap:4px!important}
+ .ih-weapon-slot{width:58px!important;height:50px!important}
+ .ih-weapon-slot svg{height:20px!important}
+ .ih-weapon-slot b{font-size:6px!important}
+ .ih-vitals{left:10px!important;width:150px!important;bottom:128px!important}
+ .ih-kills{right:10px!important;top:94px!important;min-width:145px!important}
+ .ih-ammo{right:10px!important;top:178px!important;min-width:145px!important}
+ #movePad{left:12px!important;width:104px!important;height:104px!important;bottom:12px!important}
+ #sprintBtn,#crouchBtn{left:124px!important}
+ #sprintBtn{bottom:12px!important}
+ #crouchBtn{bottom:70px!important}
+ #fireBtn{right:12px!important;bottom:12px!important;width:76px!important;height:76px!important;min-width:76px!important}
+ #reloadBtn{right:20px!important;bottom:98px!important}
+ #jumpBtn{right:96px!important;bottom:98px!important}
+ #adsBtn{right:96px!important;bottom:12px!important}
+}
+@media (orientation:portrait){
+ #ihWeaponTray{top:80px!important;left:10px!important;flex-direction:column!important}
+ .ih-weapon-slot{width:58px!important;height:48px!important}
+ .ih-vitals{left:10px!important;bottom:140px!important;top:auto!important}
+ .ih-kills{top:82px!important;right:10px!important}
+ .ih-ammo{top:160px!important;right:10px!important}
+ #movePad{bottom:12px!important}
+ #fireBtn{bottom:12px!important}
+ #adsBtn{right:96px!important;bottom:12px!important}
+ #reloadBtn{right:12px!important;bottom:98px!important}
+ #jumpBtn{right:96px!important;bottom:98px!important}
+}
+
 </style>
 <div id="boot">LOADING ORDNANCE…</div>
 <div id="err"></div>
