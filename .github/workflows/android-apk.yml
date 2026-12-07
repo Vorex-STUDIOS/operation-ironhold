@@ -190,7 +190,10 @@ jobs:
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-key.p12
           test -s android/app/release-key.p12
-          keytool -list -keystore android/app/release-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          if ! keytool -list -keystore android/app/release-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "Keystore validation failed: check the PKCS12 password and alias secrets."
+            exit 1
+          fi
           chmod 600 android/app/release-key.p12
           python3 - <<'PY'
           from pathlib import Path
