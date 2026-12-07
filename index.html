@@ -475,6 +475,97 @@
  #sprintBtn,#crouchBtn{left:120px}
 }
 
+
+/* ===== Reference-matched mobile combat HUD: glass circles, icon-first controls ===== */
+#ihHud{z-index:22;overflow:visible}
+.ih-topline{top:8px!important;left:12px!important;right:12px!important;height:52px!important;min-height:52px!important;padding:5px 12px!important;border-radius:8px!important;clip-path:none!important;background:linear-gradient(90deg,rgba(8,13,21,.78),rgba(8,13,21,.44))!important;backdrop-filter:blur(9px)}
+.ih-brand-mini{font-size:clamp(11px,1vw,15px)!important}
+.ih-objective{font-size:clamp(10px,.95vw,14px)!important}
+.ih-clock>b{font-size:clamp(18px,2vw,27px)!important}
+.ih-compass{top:67px!important;background:rgba(14,22,32,.48)!important;border:1px solid #ffffff25;border-radius:8px;backdrop-filter:blur(8px)}
+.ih-vitals{left:16px!important;top:auto!important;bottom:18px!important;width:clamp(160px,17vw,220px)!important;padding:9px 11px!important;border-radius:12px!important;clip-path:none!important;background:rgba(12,18,27,.56)!important;border:1px solid #ffffff45!important;backdrop-filter:blur(9px);box-shadow:0 6px 20px #0004}
+.ih-kills{top:80px!important;right:18px!important;padding:7px 12px!important;border-radius:9px!important;background:rgba(12,18,27,.62)!important;backdrop-filter:blur(9px)}
+.ih-ammo{position:absolute!important;top:70px!important;right:18px!important;bottom:auto!important;min-width:190px!important;width:clamp(185px,17vw,240px)!important;padding:7px 12px 8px!important;text-align:right!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.ih-ammo-head{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:30px}
+.ih-ammo-head svg{width:78px;height:28px;fill:#f4f6f8;filter:drop-shadow(0 2px 3px #0008)}
+.ih-ammo-head small{font-size:10px!important;letter-spacing:1px!important;color:#fff!important}
+.ih-ammo-line{justify-content:flex-end;gap:6px;margin-top:-1px}
+.ih-ammo-line>b{font-size:clamp(31px,3vw,42px)!important;color:#fff!important;text-shadow:0 2px 5px #0008}
+.ih-ammo-line>span{font-size:clamp(14px,1.3vw,19px)!important;color:#f5f5f5!important}
+.ih-ammo>small:last-child{font-size:8px!important;letter-spacing:1.6px!important;color:#fff!important;text-shadow:0 1px 3px #000}
+.ih-ammo-segments{height:13px;margin:6px 0 3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.92) 0 7px,transparent 7px 11px);border-radius:2px;filter:drop-shadow(0 1px 2px #0004)}
+.ih-ammo-segments:after{content:"";display:block;width:45%;height:100%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.92) 0 7px,transparent 7px 11px)}
+#ihLoadoutDock{position:absolute;right:clamp(100px,10vw,145px);top:clamp(125px,18vh,148px);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:auto}
+#ihLoadoutDock>small{font-size:8px;letter-spacing:1.4px;color:#ffffffc9;text-shadow:0 1px 4px #000}
+#ihLoadoutToggle{width:74px;height:52px;border-radius:16px;border:1.5px solid #e8c34b;background:linear-gradient(145deg,rgba(44,48,54,.88),rgba(15,20,28,.88));box-shadow:0 4px 16px #0005,inset 0 1px 0 #ffffff35;color:#f4c334;display:flex;align-items:center;justify-content:center;gap:10px;font:700 12px Arial;backdrop-filter:blur(8px)}
+#ihLoadoutToggle svg{width:25px;height:25px}
+#ihLoadoutToggle.active{background:linear-gradient(145deg,#8c672c,#29313b)}
+#ihWeaponTray{display:none!important;top:clamp(185px,26vh,220px)!important;left:auto!important;right:18px!important;flex-direction:column!important;gap:6px!important}
+#ihWeaponTray.ih-tray-open{display:flex!important}
+.ih-weapon-slot{width:66px!important;height:56px!important;border-radius:13px!important}
+.ih-topline .ih-pause{position:fixed!important;top:clamp(125px,18vh,148px)!important;right:18px!important;width:58px!important;height:52px!important;border-radius:16px!important;background:linear-gradient(145deg,rgba(247,248,250,.95),rgba(203,210,218,.88))!important;border:2px solid rgba(255,255,255,.82)!important;color:#27313c!important;font-size:23px!important;box-shadow:0 4px 16px #0005,inset 0 1px 0 #fff!important}
+#mobileControls{z-index:28;pointer-events:none}
+#movePad{pointer-events:auto;left:20px!important;bottom:20px!important;width:clamp(112px,12vw,148px)!important;height:clamp(112px,12vw,148px)!important;border-radius:50%!important;border:2px solid rgba(235,243,250,.62)!important;background:radial-gradient(circle,rgba(35,44,55,.58),rgba(12,18,27,.36))!important;box-shadow:inset 0 2px 12px #fff2,0 5px 18px #0005!important;backdrop-filter:blur(5px)}
+#moveStick{width:clamp(42px,4vw,54px)!important;height:clamp(42px,4vw,54px)!important;left:calc(50% - 23px)!important;top:calc(50% - 23px)!important;border:2px solid #fff9!important;background:linear-gradient(145deg,#e7b64f,#bd842e)!important;box-shadow:0 3px 10px #0006!important}
+#mobileControls .mBtn.ih-action{pointer-events:auto;position:absolute;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0!important;width:clamp(58px,6.6vw,82px)!important;height:clamp(58px,6.6vw,82px)!important;padding:4px!important;border-radius:50%!important;background:radial-gradient(circle at 34% 25%,rgba(245,248,252,.48),rgba(44,53,64,.58) 70%)!important;border:2px solid rgba(232,240,249,.72)!important;color:#fff!important;box-shadow:inset 0 2px 7px #ffffff38,0 5px 16px #0005!important;backdrop-filter:blur(7px);font-size:10px!important;font-weight:700!important;text-shadow:0 1px 3px #0008}
+#mobileControls .mBtn.ih-action svg{width:clamp(22px,2.4vw,31px);height:clamp(22px,2.4vw,31px);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0007)}
+#mobileControls .mBtn.ih-action span{font-size:clamp(9px,.8vw,11px);line-height:1.05}
+#fireBtn{right:22px!important;bottom:18px!important;width:clamp(92px,10vw,128px)!important;height:clamp(92px,10vw,128px)!important;min-width:0!important;border-radius:50%!important;background:radial-gradient(circle at 34% 25%,rgba(255,153,164,.96),rgba(185,43,65,.94) 65%,rgba(92,23,37,.98))!important;border:3px solid rgba(255,170,182,.9)!important;box-shadow:inset 0 3px 14px #fff5,0 0 0 5px #e75a6b24,0 7px 22px #0006!important}
+#fireBtn svg{width:54%!important;height:54%!important;stroke-width:2.8!important}
+#fireBtn span{font-size:11px!important}
+#sprintBtn{right:clamp(126px,13vw,166px)!important;bottom:clamp(130px,19vh,160px)!important;border-color:rgba(153,205,255,.88)!important;background:radial-gradient(circle at 35% 25%,rgba(239,247,255,.72),rgba(67,100,132,.72))!important;color:#fff!important}
+#adsBtn{right:clamp(126px,13vw,166px)!important;bottom:clamp(28px,5vh,48px)!important;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.86),rgba(186,196,207,.78))!important;color:#fff!important;border-color:#fff!important;text-shadow:0 1px 4px #566!important}
+#crouchBtn{right:clamp(220px,22vw,280px)!important;bottom:clamp(24px,4vh,40px)!important;width:clamp(58px,6vw,78px)!important;height:clamp(58px,6vw,78px)!important;background:radial-gradient(circle at 35% 25%,rgba(99,105,112,.78),rgba(18,23,29,.84))!important}
+#jumpBtn{right:clamp(28px,3vw,42px)!important;bottom:clamp(130px,19vh,160px)!important;width:clamp(54px,5.6vw,72px)!important;height:clamp(54px,5.6vw,72px)!important}
+#reloadBtn{right:clamp(220px,22vw,280px)!important;bottom:clamp(112px,16vh,138px)!important;width:clamp(54px,5.6vw,72px)!important;height:clamp(54px,5.6vw,72px)!important}
+#weaponBtn{display:none!important}
+@media (orientation:landscape) and (max-height:520px){
+ .ih-topline{height:40px!important;min-height:40px!important}
+ .ih-compass{top:49px!important}
+ .ih-ammo{top:49px!important}
+ #ihLoadoutDock{top:108px!important}
+ .ih-topline .ih-pause{top:108px!important}
+ #ihWeaponTray{top:164px!important}
+ #movePad{width:clamp(96px,17vh,116px)!important;height:clamp(96px,17vh,116px)!important;bottom:10px!important}
+ #moveStick{width:40px!important;height:40px!important;left:calc(50% - 20px)!important;top:calc(50% - 20px)!important}
+ #fireBtn{width:clamp(78px,13vh,92px)!important;height:clamp(78px,13vh,92px)!important;bottom:10px!important}
+ #sprintBtn,#jumpBtn{bottom:clamp(96px,17vh,120px)!important}
+ #adsBtn,#crouchBtn{bottom:16px!important}
+ #reloadBtn{bottom:92px!important}
+}
+@media (max-width:900px){
+ .ih-ammo{right:8px!important;top:60px!important;width:150px!important;min-width:150px!important}
+ .ih-ammo-head svg{width:55px}
+ .ih-ammo-line>b{font-size:28px!important}
+ .ih-kills{top:158px!important;right:8px!important}
+ #ihLoadoutDock{right:84px!important;top:158px!important}
+ .ih-topline .ih-pause{right:8px!important;top:158px!important;width:52px!important;height:48px!important}
+ #ihWeaponTray{right:8px!important;top:214px!important}
+ .ih-vitals{left:8px!important;bottom:8px!important;width:140px!important}
+ #movePad{left:10px!important;bottom:10px!important;width:98px!important;height:98px!important}
+ #moveStick{width:38px!important;height:38px!important;left:calc(50% - 19px)!important;top:calc(50% - 19px)!important}
+ #fireBtn{right:10px!important;bottom:10px!important;width:82px!important;height:82px!important}
+ #sprintBtn{right:104px!important;bottom:104px!important}
+ #adsBtn{right:104px!important;bottom:14px!important}
+ #jumpBtn{right:12px!important;bottom:104px!important}
+ #crouchBtn{right:194px!important;bottom:14px!important}
+ #reloadBtn{right:194px!important;bottom:104px!important}
+}
+@media (orientation:portrait){
+ .ih-topline .ih-pause{top:150px!important;right:8px!important}
+ #ihLoadoutDock{top:150px!important;right:70px!important}
+ .ih-ammo{top:65px!important}
+ .ih-kills{top:220px!important}
+ .ih-vitals{bottom:10px!important}
+ #movePad{bottom:12px!important}
+ #fireBtn{bottom:12px!important}
+ #sprintBtn{bottom:112px!important}
+ #adsBtn{bottom:18px!important}
+ #jumpBtn{bottom:112px!important}
+ #crouchBtn{bottom:18px!important}
+ #reloadBtn{bottom:112px!important}
+}
+
 </style>
 </head>
 <body>
@@ -599,8 +690,17 @@
  <div class="ih-compass"><span>W</span><i></i><b>N</b><i></i><span>E</span><i></i><span>S</span></div>
  <div class="ih-vitals panel"><div class="ih-panel-head">وضعیت نیرو <small>VITALS</small></div><div class="vital" data-k="hp"><span class="v-ico">♥</span><span class="v-track"><span class="v-fill" id="ihHpFill" style="width:100%"></span><span class="v-num"><b id="ihHp">100</b> / 100</span></span></div><div class="vital" data-k="mp"><span class="v-ico">⬟</span><span class="v-track"><span class="v-fill" id="ihArmorFill" style="width:100%"></span><span class="v-num"><b id="ihArmor">50</b> / 50</span></span></div></div>
  <div class="ih-kills"><small>HOSTILES ELIMINATED</small><b><span id="ihKills">0</span><i>/10</i></b></div>
- <div class="ih-ammo panel"><small id="ihWeapon">M4 CARBINE</small><div class="ih-ammo-line"><b id="ihMag">30</b><span>/ <i id="ihReserve">210</i></span></div><small>AMMUNITION</small></div>
- <div class="ih-feed" id="ihFeed"></div>
+ <div class="ih-ammo panel">
+ <div class="ih-ammo-head"><svg viewBox="0 0 96 30" aria-hidden="true"><path d="M3 10h34l5-5h12v5h37v6H57l-4 5H43l-4-5H27l-4 9h-6l3-9H3z"/></svg><small id="ihWeapon">M4 CARBINE</small></div>
+ <div class="ih-ammo-line"><b id="ihMag">30</b><span>/ <i id="ihReserve">210</i></span></div>
+ <div class="ih-ammo-segments" aria-hidden="true"></div>
+ <small>AMMUNITION</small>
+</div>
+ <div id="ihLoadoutDock">
+ <button id="ihLoadoutToggle" aria-label="باز کردن انتخاب سلاح"><span id="ihScore">۰</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.2 12.1a2 2 0 002 1.6h8.9a2 2 0 001.9-1.4L22 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></svg></button>
+ <small>LOADOUT</small>
+</div>
+<div class="ih-feed" id="ihFeed"></div>
 </div>
 <div id="ihPauseScreen" class="ih-overlay ih-hidden"><section class="ih-menu ih-small"><div class="ih-kicker">OPERATION ON HOLD</div><h2>مکث عملیات</h2><p>ماموریت متوقف شده است.</p><button id="ihResume" class="ih-btn ih-primary">ادامه عملیات</button><button id="ihQuit" class="ih-btn">شروع دوباره</button></section></div>
 <div id="ihEnd" class="ih-overlay ih-hidden"><section class="ih-menu ih-small"><div class="ih-kicker">MISSION DEBRIEF</div><h2 id="ihEndTitle">گزارش عملیات</h2><p id="ihEndDesc">عملیات به پایان رسید.</p><div class="ih-mission"><span>اهداف حذف‌شده <b id="ihEndKills">0 / 10</b></span></div><button id="ihAgain" class="ih-btn ih-primary">تلاش دوباره</button></section></div>
@@ -4888,6 +4988,7 @@ function syncIronHUD(){
  const w=WEAPONS[player.weapon];
  $ih('ihMag').textContent=w.mag;$ih('ihReserve').textContent=w.res;$ih('ihWeapon').textContent=w.name;
  $ih('ihKills').textContent=String(G.kills);
+ $ih('ihScore').textContent=(G.kills*100).toLocaleString('fa-IR');
  document.querySelectorAll('[data-weapon-slot]').forEach((el,i)=>el.classList.toggle('selected',i===player.weapon));
  $ih('ihTimer').textContent=$('timer').textContent;
  $ih('ihHud').style.display=G.started?'block':'none';
@@ -6972,12 +7073,12 @@ requestAnimationFrame(frame);
  <button class="ih-weapon-slot" data-weapon-slot="3" aria-label="اسنایپر"><svg viewBox="0 0 96 30"><path d="M3 11h38l5-4h13v4h34v5H60l-4 4H45l-4 8h-7l3-8H3zM31 3h26v5H31z" /></svg><b>SNIPER</b><small>4</small></button>
 </div>
  <div id="movePad"><div id="moveStick"></div></div>
- <button class="mBtn" id="fireBtn">شلیک</button>
- <button class="mBtn" id="adsBtn">نشانه</button>
- <button class="mBtn" id="reloadBtn">خشاب</button>
- <button class="mBtn" id="jumpBtn">پرش</button>
- <button class="mBtn" id="sprintBtn">دویدن</button>
- <button class="mBtn" id="crouchBtn">خزیدن</button>
+ <button class="mBtn ih-action" id="fireBtn" aria-label="شلیک"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/><path d="M24 3v9M24 36v9M3 24h9M36 24h9"/></svg><span>شلیک</span></button>
+ <button class="mBtn ih-action" id="adsBtn" aria-label="نشانه‌گیری"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="7"/><path d="M24 3v8M24 37v8M3 24h8M37 24h8"/></svg><span>نشانه</span></button>
+ <button class="mBtn ih-action" id="reloadBtn" aria-label="تعویض خشاب"><svg viewBox="0 0 48 48"><path d="M14 8h20v7H14zM17 15v23h14V15M20 21h8M20 27h8"/></svg><span>خشاب</span></button>
+ <button class="mBtn ih-action" id="jumpBtn" aria-label="پرش"><svg viewBox="0 0 48 48"><path d="M24 9l-7 9 6 5-6 10M23 23l10 5 5-7M15 39h21"/><circle cx="24" cy="5" r="3"/></svg><span>پرش</span></button>
+ <button class="mBtn ih-action" id="sprintBtn" aria-label="دویدن"><svg viewBox="0 0 48 48"><circle cx="28" cy="7" r="3"/><path d="M25 13l-7 9 8 4 5-7 7 3M18 22l-7 8M26 26l-4 12M26 26l11 9"/></svg><span>دویدن</span></button>
+ <button class="mBtn ih-action" id="crouchBtn" aria-label="خزیدن"><svg viewBox="0 0 48 48"><circle cx="15" cy="18" r="3"/><path d="M17 22l9 5 8-2 5 5M24 27l-7 8M26 27l8 9M9 39h31"/></svg><span>خزیدن</span></button>
  <button class="mBtn" id="weaponBtn">سلاح</button>
  <button class="mBtn" id="pauseBtn">Ⅱ</button>
 </div>
@@ -7020,6 +7121,8 @@ requestAnimationFrame(frame);
  document.getElementById('adsBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)toggleADS()});
  document.getElementById('weaponBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)switchWeapon((player.weapon+1)%WEAPONS.length)});
   document.querySelectorAll('[data-weapon-slot]').forEach(el=>{el.addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)switchWeapon(Number(el.dataset.weaponSlot))})});
+  const loadoutToggle=document.getElementById('ihLoadoutToggle');
+  loadoutToggle.addEventListener('pointerdown',e=>{e.preventDefault();const tray=document.getElementById('ihWeaponTray');const open=tray.classList.toggle('ih-tray-open');loadoutToggle.classList.toggle('active',open)});
   document.getElementById('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(!G.started||G.over)return;G.paused=!G.paused;G.running=!G.paused;UI.pause.classList.toggle('on',G.paused);syncIronHUD();if(G.paused)SFX.suspend();else SFX.resume()});
   UI.pause.addEventListener('pointerdown',e=>{if(IS_TOUCH_DEVICE&&G.started&&!G.over){e.preventDefault();G.paused=false;G.running=true;UI.pause.classList.remove('on');SFX.resume()}});
  // Camera look belongs to the game surface, not the transparent controls layer.
