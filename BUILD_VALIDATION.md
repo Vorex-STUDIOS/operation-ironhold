@@ -1,3 +1,3 @@
 # Build validation
 
-This temporary change triggers the Android pull-request build so the mobile-port branch can be validated and its debug APK artifact produced.
+Trigger a fresh Android APK build for the latest mobile-port commit. Latest feature set includes Night Harbor and Snow Base maps, nine procedural weapon finishes, and the pause/touch HUD fix.
