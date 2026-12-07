@@ -128,7 +128,16 @@ jobs:
               png(f'android/app/src/main/res/mipmap-{density}/ic_launcher_round.png',size)
           values=Path('android/app/src/main/res/values/strings.xml')
           values.parent.mkdir(parents=True,exist_ok=True)
-          values.write_text('''<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">Vorex Studios: Ironhold</string></resources>\n''')
+          if values.exists():
+              import re
+              current=values.read_text()
+              if re.search(r'<string name="app_name">.*?</string>',current,re.S):
+                  current=re.sub(r'<string name="app_name">.*?</string>','<string name="app_name">Vorex Studios: Ironhold</string>',current,flags=re.S)
+              else:
+                  current=current.replace('</resources>','<string name="app_name">Vorex Studios: Ironhold</string></resources>')
+              values.write_text(current)
+          else:
+              values.write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources><string name="app_name">Vorex Studios: Ironhold</string></resources>\\n')
           manifest=Path('android/app/src/main/AndroidManifest.xml')
           xml=manifest.read_text()
           xml=xml.replace('android:label="@string/app_name"', 'android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"')
