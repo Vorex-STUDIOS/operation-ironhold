@@ -1,7 +1,7 @@
 /* Operation Ironhold: persistent mobile settings and HUD layout editor. */
 (() => {
  'use strict';
- const STORE='ironhold.mobile.settings.v1', defaults={sensitivity:1,quality:'balanced',touchScale:1,mode:'mission',layout:{}};
+ const STORE='ironhold.mobile.settings.v1', defaults={sensitivity:1,quality:'balanced',touchScale:1,mode:'mission',skin:'factory',layout:{}};
  let settings={...defaults};
  try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');settings={...defaults,...s,layout:{...(s.layout||{})}};}catch(_){}
  const $=id=>document.getElementById(id), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -14,9 +14,36 @@
   try{const cap=(typeof IS_MOBILE_RENDER!=='undefined'&&IS_MOBILE_RENDER)?1:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio||1,cap)*p.ratio);renderer.shadowMap.enabled=p.shadows&&!(typeof IS_MOBILE_RENDER!=='undefined'&&IS_MOBILE_RENDER);renderer.shadowMap.needsUpdate=true;dispatchEvent(new Event('resize'));}catch(e){console.warn('[Ironhold] graphics preset:',e);}
  }
  const movable='#movePad,#knifeBtn,#adsBtn,#sprintBtn,#crouchBtn,#fireBtn,#ihGrenade,#ihAmmoPanel,#ihTopActions,#ihWeaponTray';
+ function applyWeaponSkin(){
+  const palettes={
+   factory:{poly:0x444340,tan:0x685c47,metal:0x585855},
+   desert:{poly:0x9a845c,tan:0xc2a06a,metal:0x6b604c},
+   woodland:{poly:0x354638,tan:0x566044,metal:0x333a35},
+   arctic:{poly:0xc4c8ca,tan:0x8c999d,metal:0x606a70},
+   crimson:{poly:0x642c30,tan:0x4c3434,metal:0x393133}
+  };
+  const p=palettes[settings.skin]||palettes.factory;
+  try{
+   WEAPONS.forEach(w=>w.vm.group.traverse(obj=>{
+    if(!obj.isMesh||!obj.material)return;
+    const recolor=mat=>{
+     const base=mat.userData&&mat.userData.ihSkinBase?mat.userData.ihSkinBase:mat;
+     if(!base.color)return mat;
+     const hex=base.color.getHex();
+     let tint=null;
+     if(hex===0x444340)tint=p.poly;
+     else if(hex===0x685c47)tint=p.tan;
+     else if(hex===0x585855)tint=p.metal;
+     if(tint===null)return mat;
+     const clone=base.clone();clone.userData.ihSkinBase=base;clone.color.setHex(tint);return clone;
+    };
+    obj.material=Array.isArray(obj.material)?obj.material.map(recolor):recolor(obj.material);
+   }));
+  }catch(e){console.warn('[Ironhold] weapon finish:',e);}
+ }
  function applyScale(){['movePad','knifeBtn','adsBtn','sprintBtn','crouchBtn','fireBtn','ihGrenade','ihAmmoPanel','ihTopActions','ihWeaponTray'].forEach(id=>{const el=$(id);if(el)el.style.scale=String(settings.touchScale);});}
  function applyLayout(){Object.entries(settings.layout||{}).forEach(([id,p])=>{const el=$(id);if(el&&p){el.style.left=(p.x*100)+'%';el.style.top=(p.y*100)+'%';el.style.right='auto';el.style.bottom='auto';}});}
- applyQuality();applyScale();applyLayout();
+ applyQuality();applyScale();applyLayout();applyWeaponSkin();
  window.ihGameMode=settings.mode||'mission';
 
  const splash=document.createElement('div');splash.id='ihPatriotSplash';
@@ -31,14 +58,15 @@
  overlay.innerHTML='<section id="ihSettingsPanel" dir="rtl"><h2>تنظیمات بازی</h2>'+
  '<div class="ih-setrow"><label for="ihSensitivity">حساسیت دوربین<small>سرعت چرخش دید و نشانه‌گیری</small></label><output id="ihSensitivityValue"></output><input id="ihSensitivity" type="range" min="0.5" max="2.5" step="0.1"></div>'+
  '<div class="ih-setrow"><label for="ihQuality">کیفیت گرافیک<small>حالت سبک برای گوشی‌های ضعیف‌تر</small></label><select id="ihQuality"><option value="performance">عملکرد بالا · سبک</option><option value="balanced">متعادل · پیشنهادی</option><option value="quality">کیفیت بالاتر · سنگین‌تر</option></select></div>'+
- '<div class="ih-setrow"><label for="ihTouchScale">اندازه دکمه‌های لمسی</label><output id="ihTouchScaleValue"></output><input id="ihTouchScale" type="range" min="0.75" max="1.35" step="0.05"></div>'+
+ '<div class="ih-setrow"><label for="ihWeaponSkin">ظاهر اسلحه‌ها<small>طرح رنگی مدل‌های فعلی سلاح</small></label><select id="ihWeaponSkin"><option value="factory">کارخانه‌ای · استاندارد</option><option value="desert">بیابانی · شنی</option><option value="woodland">جنگلی · سبز</option><option value="arctic">قطبی · روشن</option><option value="crimson">قرمز · تاکتیکی</option></select></div><div class="ih-setrow"><label for="ihTouchScale">اندازه دکمه‌های لمسی</label><output id="ihTouchScaleValue"></output><input id="ihTouchScale" type="range" min="0.75" max="1.35" step="0.05"></div>'+
  '<div class="ih-setactions"><button id="ihEditLayout" type="button">تغییر جای دکمه‌ها</button><button id="ihResetSettings" type="button">بازنشانی</button><button id="ihSaveSettings" class="primary" type="button">ذخیره تنظیمات</button><button id="ihCloseSettings" type="button">بازگشت</button></div></section>';
  document.body.appendChild(overlay);
- const sens=$('ihSensitivity'),quality=$('ihQuality'),size=$('ihTouchScale');
- function sync(){sens.value=settings.sensitivity;$('ihSensitivityValue').textContent=Number(settings.sensitivity).toFixed(1)+'×';quality.value=settings.quality;size.value=settings.touchScale;$('ihTouchScaleValue').textContent=Math.round(settings.touchScale*100)+'٪';}
+ const sens=$('ihSensitivity'),quality=$('ihQuality'),size=$('ihTouchScale'),skin=$('ihWeaponSkin');
+ function sync(){sens.value=settings.sensitivity;$('ihSensitivityValue').textContent=Number(settings.sensitivity).toFixed(1)+'×';quality.value=settings.quality;skin.value=settings.skin||'factory';size.value=settings.touchScale;$('ihTouchScaleValue').textContent=Math.round(settings.touchScale*100)+'٪';}
  sync();
  sens.addEventListener('input',()=>{settings.sensitivity=Number(sens.value);window.ihSensitivityMultiplier=settings.sensitivity;$('ihSensitivityValue').textContent=settings.sensitivity.toFixed(1)+'×';});
  quality.addEventListener('change',()=>{settings.quality=quality.value;applyQuality();});
+ skin.addEventListener('change',()=>{settings.skin=skin.value;applyWeaponSkin();save();});
  size.addEventListener('input',()=>{settings.touchScale=Number(size.value);applyScale();$('ihTouchScaleValue').textContent=Math.round(settings.touchScale*100)+'٪';});
  let fromPause=false;
  function openSettings(paused){fromPause=!!paused;sync();overlay.classList.remove('hidden');}
@@ -56,7 +84,7 @@
  }
  $('ihSaveSettings').addEventListener('click',()=>{save();closeSettings();});
  $('ihCloseSettings').addEventListener('click',closeSettings);
- $('ihResetSettings').addEventListener('click',()=>{settings={...defaults,layout:{}};window.ihSensitivityMultiplier=1;applyQuality();applyScale();document.querySelectorAll(movable).forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';});sync();save();});
+ $('ihResetSettings').addEventListener('click',()=>{settings={...defaults,layout:{}};window.ihSensitivityMultiplier=1;applyQuality();applyScale();applyWeaponSkin();document.querySelectorAll(movable).forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';});sync();save();});
 
  const bar=document.createElement('div');bar.id='ihLayoutBar';bar.hidden=true;bar.innerHTML='<button id="ihLayoutCancel" type="button">لغو</button><button id="ihLayoutSave" class="primary" type="button">ذخیره چیدمان</button>';document.body.appendChild(bar);
  let editing=false,drag=null,oldLayout=null;
