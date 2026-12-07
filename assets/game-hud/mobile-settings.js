@@ -139,8 +139,9 @@
  window.ihSwitchMap=switchMap;
  window.ihActiveMap=settings.map||'sector7';
  if(window.ihActiveMap==='desert'){
+  window.ihMapBootLoading=true;
   const deployAtBoot=$('ihDeploy');if(deployAtBoot)deployAtBoot.disabled=true;
-  switchMap('desert').catch(error=>{console.warn('[Ironhold] Desert map unavailable:',error);settings.map='sector7';window.ihActiveMap='sector7';save();if($('ihMapSelect'))$('ihMapSelect').value='sector7';}).finally(()=>{if(deployAtBoot)deployAtBoot.disabled=false;});
+  switchMap('desert').catch(error=>{console.warn('[Ironhold] Desert map unavailable:',error);settings.map='sector7';window.ihActiveMap='sector7';save();if($('ihMapSelect'))$('ihMapSelect').value='sector7';if($('ihMapStatus'))$('ihMapStatus').textContent='نقشه ذخیره‌شده در دسترس نبود؛ برای دانلود دوباره اینترنت را وصل کن.';}).finally(()=>{window.ihMapBootLoading=false;if(deployAtBoot)deployAtBoot.disabled=false;if($('ihMapSelect'))$('ihMapSelect').disabled=false;});
  }
 
 
@@ -182,7 +183,7 @@
   const mapBox=document.createElement('div');mapBox.id='ihMapPicker';mapBox.dir='rtl';
   mapBox.innerHTML='<label for="ihMapSelect">نقشه عملیات</label><select id="ihMapSelect"><option value="sector7">Sector 7 · محوطه صنعتی</option><option value="desert">Desert Outpost · دانلود پایگاه بیابانی</option></select><small id="ihMapStatus">نقشه دوم پس از دانلود، روی گوشی ذخیره می‌شود.</small>';
   deploy.parentNode.insertBefore(mapBox,modeBox);
-  $('ihMapSelect').value=window.ihActiveMap||'sector7';
+  $('ihMapSelect').value=window.ihActiveMap||'sector7';$('ihMapSelect').disabled=!!window.ihMapBootLoading;
   $('ihMapSelect').addEventListener('change',async()=>{
    const selected=$('ihMapSelect').value,status=$('ihMapStatus');
    $('ihMapSelect').disabled=true;if(deploy)deploy.disabled=true;
