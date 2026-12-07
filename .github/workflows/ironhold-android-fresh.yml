@@ -15,7 +15,7 @@ on:
       - '.github/workflows/ironhold-android-fresh.yml'
       - 'BUILD_VALIDATION.md'
   pull_request:
-    branches: [mobile-port]
+    branches: [main]
 concurrency:
   group: ironhold-android-fresh-${{ github.ref }}
   cancel-in-progress: false
