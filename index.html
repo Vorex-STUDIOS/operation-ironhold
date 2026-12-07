@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>OPERATION IRONHOLD — Warehouse District</title>
+<title>VOREX STUDIOS — OPERATION IRONHOLD</title>
 <meta name="description" content="Ten hostiles hold a container yard. You have three minutes. The entire game — world, weapons, AI and audio — is one 290 KB HTML file with no build step and no asset files.">
-<meta name="author" content="Prasenjit">
-<meta name="theme-color" content="#0a0c0e">
+<meta name="author" content="Vorex Studios">
+<meta name="theme-color" content="#0a0c0e">\n<meta name="application-name" content="Vorex Studios — Operation Ironhold">
 <link rel="canonical" href="https://starknightt.github.io/operation-ironhold/">
 
 <meta property="og:type" content="website">
@@ -303,6 +303,42 @@
 @media (pointer:coarse),(max-width:900px){#mobileControls{display:block}#hud #vitals{left:12px;bottom:175px;transform:scale(.78);transform-origin:left bottom}#hud #minimap{transform:scale(.78);transform-origin:top right}}
 @media (max-width:600px){#mobileControls .mBtn{min-width:48px;height:48px;font-size:10px}#movePad{width:116px;height:116px}#moveStick{left:33px;top:33px;width:46px;height:46px}#fireBtn{width:68px;height:68px}}
 
+
+  /* Vorex Studios identity and mobile-first presentation */
+  .brand-mark{position:absolute;top:clamp(16px,3vh,32px);left:clamp(20px,4vw,54px);z-index:2;display:flex;align-items:center;gap:10px;
+    color:#f4f7fa;font-size:13px;font-weight:900;letter-spacing:.2em;text-shadow:0 2px 12px #000}
+  .brand-mark b{color:var(--amber)}
+  .brand-mark i{font-style:normal;font-size:8px;letter-spacing:.24em;color:#d9e0e888;border-left:1px solid #ffffff44;padding-left:10px;margin-left:2px}
+  .brand-symbol{width:29px;height:29px;display:grid;place-items:center;border:1px solid var(--amber);color:var(--amber);
+    clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%);font-size:17px}
+  .legal-credit{margin-top:12px;max-width:620px;font-size:8px;line-height:1.5;letter-spacing:.12em;color:#d9e0e866}
+  #pause .s{letter-spacing:.2em}
+  #pause .t{font-size:clamp(26px,5vw,42px)}
+  #pauseBtn{right:22px;top:18px;width:48px;min-width:48px;height:44px;border-radius:12px;font-size:18px}
+  @media (orientation:portrait){
+    #startScreen .col{width:min(92vw,560px)}
+    #startScreen{padding:76px 22px 24px;overflow:auto}
+    #startScreen .keys{grid-template-columns:1fr 1fr;gap:6px 12px}
+    #startScreen .key{grid-template-columns:72px 1fr;font-size:9px}
+    .brand-mark{top:14px;left:18px}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    #startScreen{padding:52px 7vw 10px}
+    #startScreen .col{width:min(600px,68vw)}
+    #startScreen .title{font-size:clamp(27px,7vh,46px)}
+    #startScreen .rule{margin:8px 0}
+    #startScreen .keys{gap:3px 18px}
+    #startScreen .key{font-size:9px}
+    #startScreen .cta{margin-top:9px;padding:8px 24px;font-size:11px}
+    #startScreen .hint,.legal-credit{font-size:7px;margin-top:5px}
+    .brand-mark{top:10px;left:18px;font-size:10px}
+    .brand-symbol{width:22px;height:22px;font-size:13px}
+  }
+  @media (pointer:coarse){
+    #mobileControls .mBtn{backdrop-filter:none;-webkit-backdrop-filter:none;min-width:54px;min-height:48px}
+    #movePad{background:rgba(10,16,24,.62);border-color:#dbe5ef88}
+  }
+
 </style>
 </head>
 <body>
@@ -366,10 +402,10 @@
   </div>
 </div>
 
-<div id="pause"><div class="t">PAUSED</div><div class="s">CLICK TO RESUME</div></div>
+<div id="pause"><div class="t">PAUSED</div><div class="s">TAP TO RESUME</div></div>
 
 <div class="screen" id="startScreen">
-  <div class="slug tl">IRONHOLD // SECTOR 7</div>
+  <div class="brand-mark"><span class="brand-symbol">V</span><span>VOREX <b>STUDIOS</b></span><i>TACTICAL DIVISION</i></div>\n  <div class="slug tl">IRONHOLD // SECTOR 7</div>
   <div class="slug tr">CONTAINER YARD 04<br>GRID 118-042</div>
   <div class="slug br">10 HOSTILES · 03:00 ON THE CLOCK</div>
   <div class="col">
@@ -4741,7 +4777,7 @@ function drawMinimap(){
 /* =========================================================================
    13. INPUT
    ========================================================================= */
-const keys = Object.create(null);
+const IS_TOUCH_DEVICE = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;\nconst keys = Object.create(null);
 let mouseDX=0, mouseDY=0;
 const SENS = 0.0022;
 let sensScale = 1;              // shrinks with ADS zoom so aim stays 1:1 on screen
@@ -4789,14 +4825,14 @@ addEventListener('contextmenu', e=>e.preventDefault());
 
 document.addEventListener('pointerlockchange', ()=>{
   const locked = document.pointerLockElement === document.body;
-  if (!locked && G.started && !G.over){
+  if (!IS_TOUCH_DEVICE && !locked && G.started && !G.over){
     G.paused = true; G.running=false;
     player.ads=false; player.adsK=0; player.adsEase=0;
     UI._scopeK=-1; UI.scope.style.opacity=0; compMat.uniforms.scope.value=0;
     UI.cross.classList.remove('hidden'); vmRoot.visible=true;
     UI.pause.classList.add('on');
     SFX.suspend();
-  } else if (locked){
+  } else if (locked && !IS_TOUCH_DEVICE){
     G.paused = false;
     UI.pause.classList.remove('on');
     if (G.started && !G.over){ G.running = true; SFX.resume(); }
@@ -6545,7 +6581,7 @@ requestAnimationFrame(frame);
  <button class="mBtn" id="jumpBtn">JUMP</button>
  <button class="mBtn" id="sprintBtn">RUN</button>
  <button class="mBtn" id="crouchBtn">CROUCH</button>
- <button class="mBtn" id="weaponBtn">WEAPON</button>
+ <button class="mBtn" id="weaponBtn">WEAPON</button>\n <button class="mBtn" id="pauseBtn">Ⅱ</button>
 </div>
 <script>
 (()=>{
