@@ -303,6 +303,39 @@
 #weaponBtn{right:22px;top:45%;height:48px}
 @media (pointer:coarse),(max-width:900px){#mobileControls{display:block}#hud #vitals{left:12px;bottom:175px;transform:scale(.78);transform-origin:left bottom}#hud #minimap{transform:scale(.78);transform-origin:top right}}
 @media (max-width:600px){#mobileControls .mBtn{min-width:48px;height:48px;font-size:10px}#movePad{width:116px;height:116px}#moveStick{left:33px;top:33px;width:46px;height:46px}#fireBtn{width:68px;height:68px}}
+@media (pointer:coarse),(max-width:900px){
+  #top{top:10px}
+  #timer{font-size:clamp(20px,3.8vw,30px)}
+  #objective{font-size:8px;letter-spacing:.18em}
+  #mapWrap{left:10px;top:10px;padding:3px;transform:scale(.72);transform-origin:top left}
+  #hud #vitals{left:12px;bottom:158px;width:190px;transform:scale(.72);transform-origin:left bottom}
+  #comms{left:12px;bottom:154px;max-width:32vw}
+  .cm{font-size:8px;white-space:normal}
+  #slots{right:12px;left:auto;top:70px;bottom:auto;gap:3px}
+  .slot{font-size:8px;padding:3px 6px;gap:4px;letter-spacing:.08em}
+  #ammo{right:12px;top:132px;bottom:auto;min-width:120px}
+  #wname{font-size:9px;letter-spacing:.12em}
+  #wmode{font-size:7px}
+  #magNum{font-size:30px}
+  #resNum{font-size:12px}
+  #wicon{height:16px}
+  #feed{right:12px;top:auto;bottom:145px;max-width:30vw}
+  .kf{font-size:8px;padding:3px 6px}
+  #pauseBtn{right:12px;top:10px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #movePad{bottom:14px}
+  #fireBtn{bottom:16px}
+  #sprintBtn{bottom:14px}
+  #crouchBtn{bottom:76px}
+  #adsBtn{bottom:24px}
+  #reloadBtn{bottom:90px}
+  #jumpBtn{bottom:88px}
+  #hud #vitals{bottom:125px}
+  #comms{bottom:122px}
+  #ammo{top:118px}
+  #slots{top:62px}
+}
 
 
   /* Vorex Studios identity and mobile-first presentation */
