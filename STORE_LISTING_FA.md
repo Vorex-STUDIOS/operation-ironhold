@@ -38,3 +38,8 @@ Operation Ironhold: Vorex Studios
 
 ## نکته قبل از ارسال
 متن را فقط در صورتی منتشر کن که با نسخه نهایی APK یکسان باشد. رده‌بندی سنی و هشدار محتوای خشونت‌آمیز را مطابق فرم و دستورالعمل خود بازار صادقانه تکمیل کن.
+
+
+## سیاست حریم خصوصی
+
+https://github.com/VOREX-STUDIOS/operation-ironhold/blob/mobile-port/PRIVACY_POLICY_FA.md
