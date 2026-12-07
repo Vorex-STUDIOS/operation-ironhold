@@ -14,7 +14,7 @@ on:
       - 'capacitor.config.json'
       - '.github/workflows/android-apk.yml'
 concurrency:
-  group: android-apk-${{ github.ref }}
+  group: android-apk-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
