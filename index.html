@@ -462,8 +462,7 @@
 /* ------------------------------ error trap ------------------------------ */
 (function(){
   const box = document.getElementById('err');
-  function show(msg){ box.style.display='block'; box.textContent += msg + "
-"; }
+  function show(msg){ box.style.display='block'; box.textContent += msg + "\n"; }
   window.addEventListener('error', e => show('⛔ ' + e.message + '  @' + (e.lineno||'?')));
   window.addEventListener('unhandledrejection', e => show('⛔ ' + e.reason));
 })();
