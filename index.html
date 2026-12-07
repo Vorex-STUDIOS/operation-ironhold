@@ -1612,6 +1612,7 @@ skyDome.updateMatrixWorld = function(){
 };
 scene.add(skyDome);
 
+const MAP_SCENE_START = scene.children.length;
 /* ---- distant skyline ------------------------------------------------------
    Silhouettes, not paint. On the old sheet these were thirty texels tall and
    were the first thing to dissolve when the scope came up. As geometry they
@@ -3127,6 +3128,14 @@ for (const c of colliders){
 for (const e of extraShadows) contactShadows.add(e.x, e.z, e.hw, e.hd, e.s);
 contactShadows.build();
 
+/* Keep the original playable district as a switchable map root. */
+const originalMapGroup = new THREE.Group();
+const originalMapObjects = scene.children.slice(MAP_SCENE_START);
+for (const object of originalMapObjects) { scene.remove(object); originalMapGroup.add(object); }
+scene.add(originalMapGroup);
+window.ihOriginalMapGroup = originalMapGroup;
+window.ihOriginalMapData = { colliders:colliders.slice(), worldSolid:worldSolid.slice(), groundMesh:groundMesh.slice(), ceilMesh:ceilMesh.slice(), mapRects:mapRects.slice(), extraShadows:extraShadows.slice() };
+
 /* -------------------------------------------------------------------------
    Airborne dust.
 
@@ -3373,12 +3382,14 @@ const walkable = (() => {
       }
     }
   }
-  return (x, z) => {
+  const isWalkable = (x, z) => {
     if (!ok) build();
     const i = cell(x), j = cell(z);
     if (i<0 || j<0 || i>=W || j>=W) return false;
     return !!ok[j*W+i];
   };
+  isWalkable.invalidate = () => { ok = null; };
+  return isWalkable;
 })();
 
 /* nearestFree, but the result also has to be somewhere the player can get to */
@@ -4515,7 +4526,8 @@ function spawnEnemies(){
     obj.add(parts.model);
     const tag = makeTag(ENEMY_NAMES[i]);
     obj.add(tag.sprite);
-    const upper = UPPER_ROUTES.has(i);
+    const activeRoutes = window.ihActiveMap==='desert' && window.ihDesertRoutes ? window.ihDesertRoutes : ROUTES;
+    const upper = window.ihActiveMap!=='desert' && UPPER_ROUTES.has(i);
     /* Hand-placed waypoints drift into props as the map changes, and a body
        standing inside a crate can never resolve a legal move — it just stands
        there for three minutes. Snap every leg to open floor at load. */
@@ -4523,8 +4535,8 @@ function spawnEnemies(){
        so only ground routes get the reachability constraint */
     const floorY = upper ? 4.42 : 0;
     const route = upper
-      ? ROUTES[i].map(([wx,wz]) => nearestFree(wx, wz, 0.5, 1.7, 6, floorY))
-      : ROUTES[i].map(([wx,wz]) => nearestReachable(wx, wz, 0.5, 1.7, 10));
+      ? activeRoutes[i].map(([wx,wz]) => nearestFree(wx, wz, 0.5, 1.7, 6, floorY))
+      : activeRoutes[i].map(([wx,wz]) => nearestReachable(wx, wz, 0.5, 1.7, 10));
     /* two routes loop straight past the player spawn — start those enemies on
        the far leg so nobody opens fire before you have your bearings */
     let wpStart = 0;
