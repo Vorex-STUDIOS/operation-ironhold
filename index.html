@@ -6589,7 +6589,6 @@ requestAnimationFrame(frame);
  <button class="mBtn" id="crouchBtn">CROUCH</button>
  <button class="mBtn" id="weaponBtn">WEAPON</button>
  <button class="mBtn" id="pauseBtn">Ⅱ</button>
- <button class="mBtn" id="pauseBtn">Ⅱ</button>
 </div>
 <script>
 (()=>{
@@ -6616,6 +6615,8 @@ requestAnimationFrame(frame);
  document.getElementById('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)startReload()});
  document.getElementById('adsBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)toggleADS()});
  document.getElementById('weaponBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)switchWeapon((player.weapon+1)%WEAPONS.length)});
+  document.getElementById('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(!G.started||G.over)return;G.paused=!G.paused;G.running=!G.paused;UI.pause.classList.toggle('on',G.paused);if(G.paused)SFX.suspend();else SFX.resume()});
+  UI.pause.addEventListener('pointerdown',e=>{if(IS_TOUCH_DEVICE&&G.started&&!G.over){e.preventDefault();G.paused=false;G.running=true;UI.pause.classList.remove('on');SFX.resume()}});
  document.addEventListener('pointerdown',e=>{if(!root.contains(e.target))return;if(e.target===pad||e.target.closest('.mBtn'))return;look=e.pointerId;lastLook={x:e.clientX,y:e.clientY};try{root.setPointerCapture(look)}catch(_){}});
  document.addEventListener('pointermove',e=>{if(look!==e.pointerId||!lastLook)return;const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;mouseDX+=dx*1.35;mouseDY+=dy*1.35;lastLook={x:e.clientX,y:e.clientY}});
  const endLook=e=>{if(look===e.pointerId){look=null;lastLook=null}};
