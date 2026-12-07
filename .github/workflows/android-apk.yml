@@ -131,7 +131,12 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import math, struct, zlib
+          import math, struct, zlib, re
+          gradle = Path('android/app/build.gradle')
+          gradle_source = gradle.read_text()
+          gradle_source = re.sub(r'versionCode\\s+\\d+', 'versionCode 1', gradle_source)
+          gradle_source = re.sub(r'versionName\\s+["\\'][^"\\']+["\\']', 'versionName "0.1.0"', gradle_source)
+          gradle.write_text(gradle_source)
           def png(path, size):
               rows=[]
               for y in range(size):
