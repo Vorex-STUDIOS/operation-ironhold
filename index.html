@@ -285,6 +285,24 @@
   #boot.hide{display:none;}
   #err{position:absolute;left:0;right:0;bottom:0;max-height:42%;overflow:auto;z-index:99;
     background:rgba(70,0,0,.94);color:#ffd9d5;font:11px/1.55 ui-monospace,Consolas,monospace;padding:10px 14px;display:none;white-space:pre-wrap;}
+
+/* Mobile touch controls */
+#mobileControls{display:none;position:fixed;inset:0;z-index:30;pointer-events:none;touch-action:none}
+#mobileControls .mBtn,#movePad{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#movePad{position:absolute;left:18px;bottom:28px;width:132px;height:132px;border:2px solid #ffffff55;border-radius:50%;background:#10182088}
+#moveStick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#ffb340bb;border:2px solid #fff9}
+.mBtn{position:absolute;min-width:54px;height:54px;border:1px solid #ffb340aa;border-radius:14px;background:#101820cc;color:#fff;font:bold 12px Arial;backdrop-filter:blur(4px)}
+.mBtn:active,.mBtn.active{background:#a96819dd}
+#fireBtn{right:22px;bottom:32px;width:78px;height:78px;border-radius:50%;background:#8c241ecc}
+#adsBtn{right:112px;bottom:42px}
+#reloadBtn{right:25px;bottom:124px}
+#jumpBtn{right:112px;bottom:108px}
+#sprintBtn{left:165px;bottom:35px}
+#crouchBtn{left:165px;bottom:98px}
+#weaponBtn{right:22px;top:45%;height:48px}
+@media (pointer:coarse),(max-width:900px){#mobileControls{display:block}#hud #vitals{left:12px;bottom:175px;transform:scale(.78);transform-origin:left bottom}#hud #minimap{transform:scale(.78);transform-origin:top right}}
+@media (max-width:600px){#mobileControls .mBtn{min-width:48px;height:48px;font-size:10px}#movePad{width:116px;height:116px}#moveStick{left:33px;top:33px;width:46px;height:46px}#fireBtn{width:68px;height:68px}}
+
 </style>
 </head>
 <body>
@@ -6517,6 +6535,50 @@ function frame(now){
   blit(compMat, null);
 }
 requestAnimationFrame(frame);
+</script>
+
+<div id="mobileControls" aria-label="Mobile game controls">
+ <div id="movePad"><div id="moveStick"></div></div>
+ <button class="mBtn" id="fireBtn">FIRE</button>
+ <button class="mBtn" id="adsBtn">AIM</button>
+ <button class="mBtn" id="reloadBtn">RELOAD</button>
+ <button class="mBtn" id="jumpBtn">JUMP</button>
+ <button class="mBtn" id="sprintBtn">RUN</button>
+ <button class="mBtn" id="crouchBtn">CROUCH</button>
+ <button class="mBtn" id="weaponBtn">WEAPON</button>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('mobileControls'), pad=document.getElementById('movePad'), stick=document.getElementById('moveStick');
+ const setKey=(code,on)=>{keys[code]=on};
+ let joy=null, look=null, lastLook=null, fire=false;
+ const updateJoy=e=>{
+  const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy,lim=r.width*.34,d=Math.hypot(dx,dy);
+  if(d>lim){dx*=lim/d;dy*=lim/d}
+  stick.style.transform='translate('+dx+'px,'+dy+'px)';
+  setKey('KeyW',dy < -13);setKey('KeyS',dy > 13);setKey('KeyA',dx < -13);setKey('KeyD',dx > 13);
+ };
+ const clearJoy=()=>{joy=null;stick.style.transform='';['KeyW','KeyA','KeyS','KeyD'].forEach(k=>setKey(k,false))};
+ pad.addEventListener('pointerdown',e=>{e.preventDefault();joy=e.pointerId;pad.setPointerCapture(joy);updateJoy(e)});
+ pad.addEventListener('pointermove',e=>{if(e.pointerId===joy){e.preventDefault();updateJoy(e)}});
+ pad.addEventListener('pointerup',e=>{if(e.pointerId===joy)clearJoy()});
+ pad.addEventListener('pointercancel',clearJoy);
+ const hold=(id,code)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('active');setKey(code,true)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{b.classList.remove('active');setKey(code,false)}))};
+ hold('jumpBtn','Space');hold('sprintBtn','ShiftLeft');hold('crouchBtn','ControlLeft');
+ const fireBtn=document.getElementById('fireBtn');
+ fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();fire=true;player.triggerHeld=true;player.clickBuf=.12;fireBtn.classList.add('active')});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>fireBtn.addEventListener(t,()=>{fire=false;player.triggerHeld=false;player.triggerReleased=true;fireBtn.classList.remove('active')}));
+ document.getElementById('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)startReload()});
+ document.getElementById('adsBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)toggleADS()});
+ document.getElementById('weaponBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)switchWeapon((player.weapon+1)%WEAPONS.length)});
+ document.addEventListener('pointerdown',e=>{if(!root.contains(e.target))return;if(e.target===pad||e.target.closest('.mBtn'))return;look=e.pointerId;lastLook={x:e.clientX,y:e.clientY};try{root.setPointerCapture(look)}catch(_){}});
+ document.addEventListener('pointermove',e=>{if(look!==e.pointerId||!lastLook)return;const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;mouseDX+=dx*1.35;mouseDY+=dy*1.35;lastLook={x:e.clientX,y:e.clientY}});
+ const endLook=e=>{if(look===e.pointerId){look=null;lastLook=null}};
+ document.addEventListener('pointerup',endLook);document.addEventListener('pointercancel',endLook);
+ const sync=()=>{root.style.display=(G.started&&!G.over)?'block':'none';requestAnimationFrame(sync)};sync();
+ window.addEventListener('blur',()=>{clearJoy();['Space','ShiftLeft','ControlLeft'].forEach(k=>setKey(k,false));if(fire){fire=false;player.triggerHeld=false}});
+})();
 </script>
 </body>
 </html>
