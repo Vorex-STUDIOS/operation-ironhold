@@ -181,20 +181,33 @@
   $('ihModeSelect').value=settings.mode||'mission';
   $('ihModeSelect').addEventListener('change',()=>{settings.mode=$('ihModeSelect').value;window.ihGameMode=settings.mode;save();});
   const mapBox=document.createElement('div');mapBox.id='ihMapPicker';mapBox.dir='rtl';
-  mapBox.innerHTML='<label for="ihMapSelect">نقشه عملیات</label><select id="ihMapSelect"><option value="sector7">Sector 7 · محوطه صنعتی</option><option value="desert">Desert Outpost · دانلود پایگاه بیابانی</option></select><small id="ihMapStatus">نقشه دوم پس از دانلود، روی گوشی ذخیره می‌شود.</small>';
+  mapBox.innerHTML='<label for="ihMapSelect">نقشه عملیات</label>'+
+   '<div class="ih-map-cards">'+
+   '<button type="button" class="ih-map-card" data-map="sector7" aria-pressed="false">'+
+   '<svg viewBox="0 0 240 112" role="img" aria-label="پیش‌نمایش نقشه صنعتی"><rect width="240" height="112" rx="8" fill="#26343b"/><path d="M0 49H240M0 63H240" stroke="#111a20" stroke-width="15"/><path d="M0 56H240" stroke="#87939a" stroke-width="1.5" stroke-dasharray="8 8"/><rect x="12" y="10" width="46" height="28" rx="2" fill="#52616a"/><rect x="65" y="10" width="34" height="28" rx="2" fill="#b46d3e"/><rect x="145" y="10" width="78" height="28" rx="2" fill="#4d6876"/><rect x="16" y="75" width="66" height="25" rx="2" fill="#4d6876"/><rect x="91" y="75" width="42" height="25" rx="2" fill="#b46d3e"/><rect x="151" y="75" width="72" height="25" rx="2" fill="#52616a"/><path d="M112 8V40M127 72V104" stroke="#d4a15b" stroke-width="3"/><circle cx="120" cy="56" r="5" fill="#e8b34b"/></svg>'+
+   '<span class="ih-map-title">Sector 7</span><span class="ih-map-sub">محوطه صنعتی · داخل برنامه</span></button>'+
+   '<button type="button" class="ih-map-card" data-map="desert" aria-pressed="false">'+
+   '<svg viewBox="0 0 240 112" role="img" aria-label="پیش‌نمایش نقشه پایگاه بیابانی"><rect width="240" height="112" rx="8" fill="#a88e62"/><path d="M0 55H240M120 0V112" stroke="#d7bd8b" stroke-width="12"/><path d="M0 55H240M120 0V112" stroke="#8a7656" stroke-width="1.5" stroke-dasharray="7 7"/><rect x="14" y="10" width="44" height="24" rx="2" fill="#7e6a4d"/><rect x="181" y="10" width="43" height="24" rx="2" fill="#7e6a4d"/><rect x="17" y="78" width="48" height="23" rx="2" fill="#7e6a4d"/><rect x="177" y="78" width="48" height="23" rx="2" fill="#7e6a4d"/><rect x="78" y="15" width="30" height="12" rx="2" fill="#59616a"/><rect x="132" y="84" width="30" height="12" rx="2" fill="#59616a"/><path d="M70 45H102M138 66H170" stroke="#596047" stroke-width="8" stroke-linecap="round"/><circle cx="120" cy="56" r="5" fill="#e8b34b"/></svg>'+
+   '<span class="ih-map-title">Desert Outpost</span><span class="ih-map-sub">پایگاه بیابانی · دانلودی</span></button></div>'+
+   '<select id="ihMapSelect" class="ih-map-select"><option value="sector7">Sector 7</option><option value="desert">Desert Outpost</option></select>'+
+   '<small id="ihMapStatus">نقشه بیابانی پس از دریافت، روی گوشی ذخیره می‌شود.</small>'
   deploy.parentNode.insertBefore(mapBox,modeBox);
   $('ihMapSelect').value=window.ihActiveMap||'sector7';$('ihMapSelect').disabled=!!window.ihMapBootLoading;
+  const mapCards=Array.from(mapBox.querySelectorAll('.ih-map-card'));
+  function refreshMapCards(){mapCards.forEach(card=>{const selected=card.dataset.map===(window.ihActiveMap||'sector7');card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));});}
+  mapCards.forEach(card=>{card.disabled=!!window.ihMapBootLoading;card.addEventListener('click',()=>{if(card.disabled)return;$('ihMapSelect').value=card.dataset.map;$('ihMapSelect').dispatchEvent(new Event('change'));});});
+  refreshMapCards();
   $('ihMapSelect').addEventListener('change',async()=>{
    const selected=$('ihMapSelect').value,status=$('ihMapStatus');
-   $('ihMapSelect').disabled=true;if(deploy)deploy.disabled=true;
+   $('ihMapSelect').disabled=true;mapCards.forEach(card=>card.disabled=true);if(deploy)deploy.disabled=true;
    status.textContent=selected==='desert'?'در حال دریافت و بررسی فایل نقشه…':'در حال تغییر نقشه…';
    try{
     const ok=await window.ihSwitchMap(selected);if(!ok)throw new Error('تعویض نقشه انجام نشد');
-    settings.map=selected;save();status.textContent=selected==='desert'?'نقشه بیابانی دانلود و روی دستگاه ذخیره شد.':'نقشه صنعتی انتخاب شد.';
+    settings.map=selected;save();status.textContent=selected==='desert'?'نقشه بیابانی دانلود و روی دستگاه ذخیره شد.':'نقشه صنعتی انتخاب شد.';refreshMapCards();
    }catch(error){
     status.textContent='دانلود نقشه ناموفق بود؛ اتصال اینترنت را بررسی کن.';
-    $('ihMapSelect').value=window.ihActiveMap||'sector7';
-   }finally{$('ihMapSelect').disabled=false;if(deploy)deploy.disabled=false;}
+    $('ihMapSelect').value=window.ihActiveMap||'sector7';refreshMapCards();
+   }finally{$('ihMapSelect').disabled=false;mapCards.forEach(card=>card.disabled=false);if(deploy)deploy.disabled=false;}
   });
  }
  $('ihSaveSettings').addEventListener('click',()=>{save();closeSettings();});
