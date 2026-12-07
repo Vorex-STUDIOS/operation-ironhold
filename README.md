@@ -1,9 +1,11 @@
-# Operation Ironhold
+# Vorex Studios — Operation Ironhold
+
+A mobile-focused community edition maintained by Vorex Studios, with landscape Android support and touch controls.
 
 A complete first-person shooter that runs in a browser tab. One HTML file, no build step,
 no package manager, and not a single image, audio or model file on disk.
 
-**[Play it here](https://starknightt.github.io/operation-ironhold/)**
+**Android mobile port:** build from the `mobile-port` branch using GitHub Actions.
 
 ![Gameplay](screenshots/gameplay.jpg)
 
@@ -14,8 +16,7 @@ synthesis, post-processing and HUD — is about 6,500 lines of JavaScript and CS
 into a single 290 KB `index.html`. The only external resource is three.js r128, pulled
 from a CDN. Everything else is generated at runtime.
 
-It was built by an AI agent from five prompts, recorded verbatim in
-[PROMPTS.md](PROMPTS.md).
+This repository is a modified mobile port of the original Operation Ironhold project by Prasenjit (StarKnightt). The original MIT license and attribution are preserved. See [CREDITS.md](CREDITS.md) for provenance and modification notes.
 
 ## Running it
 
@@ -33,8 +34,7 @@ Click the page to start. The click is what grants pointer lock, so the game cann
 your mouse until you ask it to. Press `Esc` to release the pointer and pause, then click
 the overlay to resume.
 
-Requires a desktop browser with WebGL and Pointer Lock. There is no touch input, so it
-will not play on a phone.
+The Android port adds touch controls and a landscape immersive activity. Desktop keyboard and mouse controls remain supported.
 
 ## Controls
 
@@ -221,4 +221,3 @@ delay, which is how the collision and AI fixes were regression tested.
 
 MIT. See [LICENSE](LICENSE).
 
-<a href="https://buymeacoffee.com/prasenx"><img src="https://raw.githubusercontent.com/StarKnightt/StarKnightt/main/assets/support/bmc-button.png" alt="Buy me a coffee" height="40"></a>&nbsp;<a href="https://github.com/sponsors/StarKnightt"><img src="https://raw.githubusercontent.com/StarKnightt/StarKnightt/main/assets/support/github-sponsor.svg" alt="Sponsor on GitHub" height="40"></a>
