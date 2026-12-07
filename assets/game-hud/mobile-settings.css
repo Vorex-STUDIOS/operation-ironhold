@@ -1,0 +1,24 @@
+#ihPatriotSplash{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 45%,#202a34,#090d12 65%,#030507);color:#fff;font-family:Tahoma,Arial,sans-serif;text-align:center;transition:opacity .7s}
+#ihPatriotSplash.out{opacity:0;pointer-events:none}
+#ihPatriotSplash .k{font:700 10px Arial,sans-serif;letter-spacing:4px;color:#e8b34b}
+#ihPatriotSplash .line{width:min(360px,55vw);height:2px;background:linear-gradient(90deg,transparent,#e8b34b,transparent)}
+#ihPatriotSplash h1{font-size:clamp(25px,5vw,48px);font-weight:900;margin:0;padding:0 18px;text-shadow:0 4px 24px #000}
+#ihPatriotSplash p{font:600 11px Arial,sans-serif;letter-spacing:4px;color:#aab5c0}
+#ihPatriotSplash button{margin-top:24px;padding:12px 34px;border:1px solid #e8b34b;border-radius:8px;background:#dca83e;color:#17191d;font:700 15px Tahoma,Arial,sans-serif}
+#ihSettingsOverlay{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:#05080def;color:#f4f6f8;font-family:Tahoma,Arial,sans-serif}
+#ihSettingsOverlay.hidden{display:none}
+#ihSettingsPanel{width:min(560px,94vw);max-height:90vh;overflow:auto;padding:22px;border:1px solid #596675;border-radius:16px;background:linear-gradient(145deg,#202a35,#0c1118);box-shadow:0 18px 60px #000b}
+#ihSettingsPanel h2{margin:0 0 18px;color:#f0bd55;font-size:23px}
+.ih-setrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #ffffff1a}
+.ih-setrow label{font-size:14px;font-weight:700}
+.ih-setrow small{display:block;color:#aeb8c2;font-size:11px;font-weight:400;margin-top:5px}
+.ih-setrow input,.ih-setrow select{grid-column:1/-1;width:100%;accent-color:#e4b24e}
+.ih-setrow select{padding:10px;border-radius:8px;background:#111923;color:white;border:1px solid #687483}
+.ih-setactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.ih-setactions button,#ihLayoutBar button{min-height:44px;border:1px solid #788594;border-radius:9px;background:#303c49;color:#fff;font-weight:700}
+.ih-setactions .primary,#ihLayoutBar .primary{background:#e2ae42;color:#17191d;border-color:#ffe0a0}
+#ihLayoutBar{position:fixed;z-index:9500;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border:1px solid #e4b24e;border-radius:12px;background:#111923ee}
+#ihLayoutBar[hidden]{display:none}
+#ihLayoutBar button{padding:0 16px}
+.ih-layout-edit #mobileControls .mBtn,.ih-layout-edit #movePad,.ih-layout-edit #ihHud button{outline:2px dashed #ffd36c!important;outline-offset:3px;touch-action:none!important}
+@media(max-width:600px){#ihSettingsPanel{padding:17px}#ihSettingsPanel h2{font-size:20px}}
