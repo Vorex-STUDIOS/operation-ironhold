@@ -141,7 +141,7 @@
  if(window.ihActiveMap==='desert'){
   window.ihMapBootLoading=true;
   const deployAtBoot=$('ihDeploy');if(deployAtBoot)deployAtBoot.disabled=true;
-  switchMap('desert').catch(error=>{console.warn('[Ironhold] Desert map unavailable:',error);settings.map='sector7';window.ihActiveMap='sector7';save();if($('ihMapSelect'))$('ihMapSelect').value='sector7';if($('ihMapStatus'))$('ihMapStatus').textContent='نقشه ذخیره‌شده در دسترس نبود؛ برای دانلود دوباره اینترنت را وصل کن.';}).finally(()=>{window.ihMapBootLoading=false;if(deployAtBoot)deployAtBoot.disabled=false;if($('ihMapSelect'))$('ihMapSelect').disabled=false;});
+  switchMap('desert').catch(error=>{console.warn('[Ironhold] Desert map unavailable:',error);settings.map='sector7';window.ihActiveMap='sector7';save();if($('ihMapSelect'))$('ihMapSelect').value='sector7';if($('ihMapStatus'))$('ihMapStatus').textContent='نقشه ذخیره‌شده در دسترس نبود؛ برای دانلود دوباره اینترنت را وصل کن.';}).finally(()=>{window.ihMapBootLoading=false;if(deployAtBoot)deployAtBoot.disabled=false;if($('ihMapSelect'))$('ihMapSelect').disabled=false;document.querySelectorAll('.ih-map-card').forEach(card=>{card.disabled=false;const selected=card.dataset.map===window.ihActiveMap;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));});});
  }
 
 
