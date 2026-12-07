@@ -4539,8 +4539,8 @@ function spawnEnemies(){
     obj.add(parts.model);
     const tag = makeTag(ENEMY_NAMES[i]);
     obj.add(tag.sprite);
-    const activeRoutes = window.ihActiveMap==='desert' && window.ihDesertRoutes ? window.ihDesertRoutes : ROUTES;
-    const upper = window.ihActiveMap!=='desert' && UPPER_ROUTES.has(i);
+    const activeRoutes = window.ihActiveMap==='desert' && window.ihDesertRoutes ? window.ihDesertRoutes : (window.ihMapRoutes&&window.ihMapRoutes[window.ihActiveMap]) || ROUTES;
+    const upper = window.ihActiveMap==='sector7' && UPPER_ROUTES.has(i);
     /* Hand-placed waypoints drift into props as the map changes, and a body
        standing inside a crate can never resolve a legal move — it just stands
        there for three minutes. Snap every leg to open floor at load. */
