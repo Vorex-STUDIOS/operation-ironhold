@@ -190,13 +190,15 @@ jobs:
           import re
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text()
-          if "signingConfigs {" not in source:
-              match = re.search(r"(?m)^\s*buildTypes\s*\{", source)
+          # Use a dedicated signing config so an existing empty/default release
+          # config cannot shadow the credentials supplied by GitHub Actions.
+          if "ironholdRelease" not in source:
+              match = re.search(r"(?m)^\\s*buildTypes\\s*\\{", source)
               if not match:
                   raise SystemExit("Could not find buildTypes block in app/build.gradle")
-              signing = '''
+              signing = """
               signingConfigs {
-                  release {
+                  ironholdRelease {
                       storeFile file("release-key.p12")
                       storeType "PKCS12"
                       storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
@@ -204,16 +206,14 @@ jobs:
                       keyPassword System.getenv("ANDROID_KEY_PASSWORD")
                   }
               }
-              '''
+              """
               source = source[:match.start()] + signing + source[match.start():]
-          if not re.search(r"(?s)buildTypes\s*\{\s*release\s*\{[^}]*signingConfig\s+signingConfigs\.release", source):
-              source, count = re.subn(
-                  r"(buildTypes\s*\{\s*release\s*\{)",
-                  r"\1\n            signingConfig signingConfigs.release",
-                  source, count=1
-              )
-              if count != 1:
-                  raise SystemExit("Could not attach release signing configuration")
+          match = re.search(r"(buildTypes\\s*\\{\\s*release\\s*\\{)(.*?)(\\n\\s*\\})", source, re.S)
+          if not match:
+              raise SystemExit("Could not find release build type in app/build.gradle")
+          block = re.sub(r"(?m)^\\s*signingConfig\\s+[^\\n]+\\n?", "", match.group(2))
+          block = "\\n            signingConfig signingConfigs.ironholdRelease\\n" + block
+          source = source[:match.start(2)] + block + source[match.end(2):]
           gradle.write_text(source)
           PY
       - name: Build debug and signed release APKs
