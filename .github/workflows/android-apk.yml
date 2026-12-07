@@ -53,6 +53,7 @@ jobs:
         run: |
           cp index.html www/index.html
           mkdir -p www/screenshots
+          cp -r assets www/assets
           cp screenshots/gameplay.jpg www/screenshots/gameplay.jpg
       - name: Configure landscape immersive Android activity
         run: |
