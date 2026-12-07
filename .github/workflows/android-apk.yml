@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'assets/**'
       - 'map-packs/**'
+      - 'screenshots/**'
       - 'www/**'
       - 'package.json'
       - 'package-lock.json'
