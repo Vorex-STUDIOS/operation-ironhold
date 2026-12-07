@@ -4218,7 +4218,15 @@ function makeCamoTex(){
   const t=finishTex(c,[1,1]);
   return t;
 }
+
 const TEX_CAMO = makeCamoTex();
+/* Supplied soldier albedos: 8 atlas cells (SAS + seven terrorist variants).
+   Each enemy gets an isolated material/UV window so variants do not overwrite
+   one another and the 10-soldier scene keeps a single shared source image. */
+const TEX_SOLDIER_ATLAS = new THREE.TextureLoader().load('assets/enemy-camo-atlas.jpg');
+TEX_SOLDIER_ATLAS.encoding = THREE.sRGBEncoding;
+TEX_SOLDIER_ATLAS.wrapS = TEX_SOLDIER_ATLAS.wrapT = THREE.RepeatWrapping;
+
 
 /* Box UVs run 0..1 per face, so a shared map stretches differently on every
    part. Scaling by face size keeps the camo at one physical size. */
@@ -4284,18 +4292,27 @@ function collapseRig(root){
   }
 }
 
-function buildEnemyModel(){
+function buildEnemyModel(variant){
   const model = new THREE.Group();
   const body  = new THREE.Group(); model.add(body);
+  const clothMat = clothMat.clone();
+  const tile = 1 + ((variant||0) % 7); // skip SAS cell; use Terrorist 1–7
+  const atlasMap = TEX_SOLDIER_ATLAS.clone();
+  atlasMap.wrapS = atlasMap.wrapT = THREE.RepeatWrapping;
+  atlasMap.repeat.set(0.25, 0.5);
+  atlasMap.offset.set((tile % 4) * 0.25, Math.floor(tile / 4) === 0 ? 0.5 : 0.0);
+  atlasMap.needsUpdate = true;
+  clothMat.map = atlasMap;
+  clothMat.needsUpdate = true;
 
   /* legs (pivot at hip) */
   const legs = [];
   for (const s of [-1,1]){
     const hip = new THREE.Group(); hip.position.set(s*0.135, 0.90, 0); body.add(hip);
-    part(hip, EB(0.185,0.46,0.20), E_MAT.cloth, 0,-0.23,0);
+    part(hip, EB(0.185,0.46,0.20), clothMat, 0,-0.23,0);
     part(hip, B(0.155,0.115,0.055), E_MAT.vest, 0,-0.40,-0.106);       // knee pad
     const knee = new THREE.Group(); knee.position.set(0,-0.46,0); hip.add(knee);
-    part(knee, EB(0.165,0.44,0.185), E_MAT.cloth, 0,-0.22,0);
+    part(knee, EB(0.165,0.44,0.185), clothMat, 0,-0.22,0);
     part(knee, B(0.172,0.17,0.195), E_MAT.boot, 0,-0.38,-0.004);       // boot upper
     part(knee, B(0.175,0.10,0.28), E_MAT.boot, 0,-0.42,-0.035);        // toe
     legs.push({hip,knee});
@@ -4303,7 +4320,7 @@ function buildEnemyModel(){
   /* torso: soft body under a hard plate carrier, so the armour reads as a
      separate slab rather than a colour change.
      -Z is the front, matching the head, the rifle, and the yaw the AI steers to. */
-  capsuleGroup(body, 0.215, 0.44, E_MAT.cloth, 0, 1.20, 0);
+  capsuleGroup(body, 0.215, 0.44, clothMat, 0, 1.20, 0);
   part(body, B(0.455,0.50,0.315), E_MAT.vest, 0, 1.25, -0.005);       // carrier
   part(body, B(0.30,0.20,0.075), E_MAT.vest, 0, 1.30, -0.175);        // front plate
   part(body, B(0.115,0.115,0.075), E_MAT.webb, 0.135, 1.13, -0.175);  // mag pouches
@@ -4336,10 +4353,10 @@ function buildEnemyModel(){
   for (const s of [-1,1]){
     const sh = new THREE.Group(); sh.position.set(s*0.275, 0.02, 0); rig.add(sh);
     part(sh, B(0.150,0.135,0.165), E_MAT.vest, 0,-0.035,0);           // shoulder pad
-    part(sh, EB(0.135,0.34,0.145), E_MAT.cloth, 0,-0.17,0);
+    part(sh, EB(0.135,0.34,0.145), clothMat, 0,-0.17,0);
     part(sh, B(0.140,0.075,0.150), E_MAT.vest, 0,-0.30,0);            // elbow pad
     const el = new THREE.Group(); el.position.set(0,-0.34,0); sh.add(el);
-    part(el, EB(0.115,0.30,0.125), E_MAT.cloth, 0,-0.15,0);
+    part(el, EB(0.115,0.30,0.125), clothMat, 0,-0.15,0);
     part(el, B(0.10,0.10,0.13),   E_MAT.boot, 0,-0.30,0.01);          // glove
     arms.push({sh,el});
   }
@@ -4417,7 +4434,7 @@ let enemyHitMeshes = [];
 function spawnEnemies(){
   const _sBox = new THREE.Box3(), _sSz = new THREE.Vector3();
   for (let i=0;i<10;i++){
-    const parts = buildEnemyModel();
+    const parts = buildEnemyModel(i);
     /* Ten soldiers at 26 shadow casters each were most of the shadow pass. The
        torso, head, limbs and pack still cast, so the silhouette on the ground is
        unmistakably a man; what goes is the pouches-and-knee-pads detail, which
