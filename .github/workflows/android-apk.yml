@@ -44,7 +44,7 @@ jobs:
           from pathlib import Path
           import hashlib, re
           pack = Path("map-packs/desert-outpost.json").read_bytes()
-          actual = hashlib.sha1(b"blob " + str(len(pack)).encode() + b"\\0" + pack).hexdigest()
+          actual = hashlib.sha1(b"blob " + str(len(pack)).encode() + b"\0" + pack).hexdigest()
           source = Path("assets/game-hud/mobile-settings.js").read_text()
           match = re.search(r"DESERT_PACK_GIT_SHA='([0-9a-f]{40})'", source)
           if not match or match.group(1) != actual:
