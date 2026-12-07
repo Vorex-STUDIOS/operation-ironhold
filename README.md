@@ -11,13 +11,13 @@
 - Touch HUD editor: drag controls to new positions, resize controls and save the layout locally.
 - Two single-player modes: the original 10-enemy mission and a three-wave survival mode (30 enemies total).
 - Five procedural weapon finish colorways: factory, desert, woodland, arctic and crimson.
-- One industrial warehouse / container-yard combat map (Sector 7).
+- Two playable maps: the industrial warehouse / container yard (Sector 7) and a procedurally built desert outpost (Desert Outpost).
 - Four weapons: M4 Carbine, KS-12 shotgun, P-9 pistol and SR-7 sniper rifle.
 - Ten AI hostiles, patrol and combat behaviours, health/armor, minimap, round timer, kill feed and results screen.
 - Procedural weapon models, world props, textures and sound effects; soldier camouflage atlas included in `assets/`.
 - Three.js r128 is bundled locally in `vendor/` so the game engine itself does not need to be fetched from a CDN at launch.
 
-> This edition is single-player and stores settings locally. It does not yet include online multiplayer, accounts, cloud saves, in-app purchases, additional maps or a remote map-download service. The game engine is local, but verify all runtime requests on a clean device before claiming fully offline operation.
+> This edition is single-player and stores settings locally. It does not yet include online multiplayer, accounts, cloud saves, in-app purchases or a remote map-download service. Both current maps are included in the app; downloadable map packs are a later feature. The game engine is local, but verify all runtime requests on a clean device before claiming fully offline operation.
 
 ## Build Android APK
 
