@@ -1,7 +1,7 @@
 /* Operation Ironhold: persistent mobile settings and HUD layout editor. */
 (() => {
  'use strict';
- const STORE='ironhold.mobile.settings.v1', defaults={sensitivity:1,quality:'balanced',touchScale:1,mode:'mission',skin:'factory',layout:{}};
+ const STORE='ironhold.mobile.settings.v1', defaults={sensitivity:1,quality:'balanced',touchScale:1,mode:'mission',skin:'factory',map:'sector7',layout:{}};
  let settings={...defaults};
  try{const s=JSON.parse(localStorage.getItem(STORE)||'{}');settings={...defaults,...s,layout:{...(s.layout||{})}};}catch(_){}
  const $=id=>document.getElementById(id), clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -137,7 +137,8 @@
   return true;
  }
  window.ihSwitchMap=switchMap;
- window.ihActiveMap=window.ihActiveMap||'sector7';
+ window.ihActiveMap=settings.map||'sector7';
+ if(window.ihActiveMap==='desert')switchMap('desert');
 
 
  const splash=document.createElement('div');splash.id='ihPatriotSplash';
@@ -180,13 +181,14 @@
   deploy.parentNode.insertBefore(mapBox,modeBox);
   $('ihMapSelect').value=window.ihActiveMap||'sector7';
   $('ihMapSelect').addEventListener('change',()=>{
-   const ok=window.ihSwitchMap($('ihMapSelect').value);
-   if(!ok){$('ihMapSelect').value='sector7';}
+   const selected=$('ihMapSelect').value,ok=window.ihSwitchMap(selected);
+   if(!ok){$('ihMapSelect').value='sector7';return;}
+   settings.map=selected;save();
   });
  }
  $('ihSaveSettings').addEventListener('click',()=>{save();closeSettings();});
  $('ihCloseSettings').addEventListener('click',closeSettings);
- $('ihResetSettings').addEventListener('click',()=>{settings={...defaults,layout:{}};window.ihSensitivityMultiplier=1;applyQuality();applyScale();applyWeaponSkin();document.querySelectorAll(movable).forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';});sync();save();});
+ $('ihResetSettings').addEventListener('click',()=>{settings={...defaults,layout:{}};window.ihSensitivityMultiplier=1;applyQuality();applyScale();applyWeaponSkin();if(window.ihSwitchMap)window.ihSwitchMap('sector7');if($('ihMapSelect'))$('ihMapSelect').value='sector7';document.querySelectorAll(movable).forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';});sync();save();});
 
  const bar=document.createElement('div');bar.id='ihLayoutBar';bar.hidden=true;bar.innerHTML='<button id="ihLayoutCancel" type="button">لغو</button><button id="ihLayoutSave" class="primary" type="button">ذخیره چیدمان</button>';document.body.appendChild(bar);
  let editing=false,drag=null,oldLayout=null;
