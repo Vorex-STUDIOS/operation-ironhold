@@ -18,7 +18,7 @@ on:
     branches: [mobile-port]
 concurrency:
   group: android-apk-v2-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
