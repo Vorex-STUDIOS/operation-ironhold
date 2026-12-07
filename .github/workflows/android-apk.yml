@@ -5,6 +5,7 @@ on:
     branches: [mobile-port]
     paths:
       - 'index.html'
+      - 'assets/**'
       - 'www/**'
       - 'package.json'
       - 'package-lock.json'
