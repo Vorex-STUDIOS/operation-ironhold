@@ -5252,7 +5252,31 @@ function killEnemy(e, head, dir){
   alertSquad(30 + G.kills*7, 5,
              ex => pick([e.name+' IS DOWN — '+bearingWord(ex), 'MAN DOWN, CONVERGE',
                          'WE LOST '+e.name+', PUSH IN']), 0.85);
-  if (G.kills>=10) endGame(true);
+  if (window.ihGameMode === 'survival') {
+    window.ihWaveKills = (window.ihWaveKills || 0) + 1;
+    if (window.ihWaveKills >= 10) {
+      window.ihWaveKills = 0;
+      window.ihWave = (window.ihWave || 1) + 1;
+      if (window.ihWave > 3) {
+        endGame(true);
+      } else {
+        for (const old of enemies) {
+          scene.remove(old.obj);
+          if (old.gunDropped) scene.remove(old.p.gun);
+        }
+        enemies.length = 0;
+        spawnEnemies();
+        rebuildHitMeshes();
+        G.grace = GRACE_TIME;
+        for (const w of WEAPONS) { w.mag = w.magSize; w.res = w.reserve; }
+        updateAmmoUI();
+        player.hp = Math.min(100, player.hp + 20);
+        player.armor = Math.min(50, player.armor + 10);
+        updateVitalsUI();
+        pushComms('فرماندهی', 'موج ' + window.ihWave + ' آغاز شد');
+      }
+    }
+  } else if (G.kills>=10) endGame(true);
 }
 
 let knifeReadyAt=0;
@@ -6566,6 +6590,7 @@ function resetWorldState(){
   UI.feed.innerHTML='';
 
   G.time=180; G.kills=0; G.headshots=0; G.shots=0; G.hits=0; G.elapsed=0;
+  window.ihWave=1; window.ihWaveKills=0;
   G.over=false; G.dmgFlash=0; G.lowPulse=0; G.hbTimer=0; G.killFlash=0;
   G.grace=GRACE_TIME;
   _sweepAt=0; _noiseCd=0;
@@ -6600,7 +6625,7 @@ function endGame(win){
   document.getElementById('ihEnd').classList.remove('ih-hidden');
   document.getElementById('ihEndTitle').textContent=win?'عملیات موفق':'شکست عملیات';
   document.getElementById('ihEndDesc').textContent=win?'تمام اهداف منطقه پاک‌سازی شدند.':'ماموریت به پایان رسید. دوباره تلاش کنید.';
-  document.getElementById('ihEndKills').textContent=G.kills+' / 10';
+  document.getElementById('ihEndKills').textContent=G.kills+' / '+(window.ihGameMode==='survival'?'30':'10');
   document.getElementById('ihPauseScreen').classList.add('ih-hidden');
   /* enemies stop ticking here, so their nameplates have to be cleared by hand
      or they float over the debrief */
@@ -6610,7 +6635,7 @@ function endGame(win){
   es.classList.add(win?'win':'lose');
   $('endTitle').textContent = win ? 'منطقه پاک‌سازی شد' : (player.dead?'در میدان نبرد کشته شدید':'زمان مأموریت تمام شد');
   $('endTag').textContent = win ? 'گزارش مأموریت // موفقیت' : 'گزارش مأموریت // شکست';
-  $('sKills').innerHTML = G.kills + '<span>/10</span>';
+  $('sKills').innerHTML = G.kills + '<span>/'+(window.ihGameMode==='survival'?'30':'10')+'</span>';
   $('sHeads').textContent = G.headshots;
   const acc = G.shots>0 ? Math.round(G.hits/G.shots*100) : 0;
   $('sAcc').innerHTML = acc + '<span>%</span>';
