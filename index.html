@@ -6619,7 +6619,7 @@ requestAnimationFrame(frame);
  document.addEventListener('pointerdown',e=>{if(!root.contains(e.target))return;if(e.target===pad||e.target.closest('.mBtn'))return;look=e.pointerId;lastLook={x:e.clientX,y:e.clientY};try{root.setPointerCapture(look)}catch(_){}});
  document.addEventListener('pointermove',e=>{if(look!==e.pointerId||!lastLook)return;const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;mouseDX+=dx*1.35;mouseDY+=dy*1.35;lastLook={x:e.clientX,y:e.clientY}});
  const endLook=e=>{if(look===e.pointerId){look=null;lastLook=null}};
- document.addEventListener('pointerup',endLook);document.addEventListener('pointercancel',endLook);
+ document.addEventListener('pointerup',endLook);document.addEventListener('pointercancel',endLook);document.addEventListener('lostpointercapture',endLook);
  const sync=()=>{root.style.display=(G.started&&!G.over)?'block':'none';requestAnimationFrame(sync)};sync();
  window.addEventListener('blur',()=>{clearJoy();['Space','ShiftLeft','ControlLeft'].forEach(k=>setKey(k,false));if(fire){fire=false;player.triggerHeld=false}});
 })();
