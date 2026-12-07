@@ -6836,7 +6836,7 @@ requestAnimationFrame(frame);
  },{passive:false});
  const endLook=e=>{if(look===e.pointerId){look=null;lastLook=null}};
  document.addEventListener('pointerup',endLook);document.addEventListener('pointercancel',endLook);
- const sync=()=>{root.style.display=(G.started&&!G.over)?'block':'none';requestAnimationFrame(sync)};sync();
+ const sync=()=>{root.style.display=(G.started&&!G.over||document.body.classList.contains('ih-layout-edit'))?'block':'none';requestAnimationFrame(sync)};sync();
  window.addEventListener('blur',()=>{clearJoy();['ShiftLeft','ControlLeft'].forEach(k=>setKey(k,false));if(fire){fire=false;player.triggerHeld=false}});
 })();
 </script>
