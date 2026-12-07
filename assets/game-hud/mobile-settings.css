@@ -28,3 +28,12 @@
 #ihMapPicker select,#ihModePicker select{width:100%;min-height:44px;padding:9px 12px;border:1px solid #718092;border-radius:9px;background:#111923;color:#fff;font:600 14px Tahoma,Arial,sans-serif}
 
 #ihMapPicker small{color:#aeb8c2;font-size:10px;line-height:1.6}
+
+#ihMapPicker .ih-map-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:9px 0}
+#ihMapPicker .ih-map-card{display:flex;flex-direction:column;gap:5px;min-width:0;padding:7px;border:1px solid #596675;border-radius:11px;background:#111923;color:#f5f6f7;text-align:right;transition:border-color .15s,background .15s}
+#ihMapPicker .ih-map-card.selected{border-color:#e8b34b;background:#26313b;box-shadow:0 0 0 1px #e8b34b55}
+#ihMapPicker .ih-map-card:disabled{opacity:.55}
+#ihMapPicker .ih-map-card svg{display:block;width:100%;height:auto;aspect-ratio:240/112;border-radius:7px;overflow:hidden}
+#ihMapPicker .ih-map-title{font-size:12px;font-weight:800;color:#f3c66e}
+#ihMapPicker .ih-map-sub{font-size:10px;color:#b8c2ca;line-height:1.5}
+#ihMapPicker .ih-map-select{display:none}
