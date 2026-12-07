@@ -21,7 +21,11 @@
    desert:{poly:0x9a845c,tan:0xc2a06a,metal:0x6b604c},
    woodland:{poly:0x354638,tan:0x566044,metal:0x333a35},
    arctic:{poly:0xc4c8ca,tan:0x8c999d,metal:0x606a70},
-   crimson:{poly:0x642c30,tan:0x4c3434,metal:0x393133}
+   crimson:{poly:0x642c30,tan:0x4c3434,metal:0x393133},
+   urban:{poly:0x343b45,tan:0x69717a,metal:0x252b32},
+   gold:{poly:0x765523,tan:0xb38a32,metal:0x8e7136},
+   carbon:{poly:0x202327,tan:0x383d43,metal:0x111417},
+   tiger:{poly:0x9b6a24,tan:0x3c3020,metal:0x29251d}
   };
   const p=palettes[settings.skin]||palettes.factory;
   try{
@@ -30,13 +34,9 @@
     const recolor=mat=>{
      const base=mat.userData&&mat.userData.ihSkinBase?mat.userData.ihSkinBase:mat;
      if(!base.color)return mat;
-     const hex=base.color.getHex();
-     let tint=null;
-     if(hex===0x444340)tint=p.poly;
-     else if(hex===0x685c47)tint=p.tan;
-     else if(hex===0x585855)tint=p.metal;
+     const tint=base===POLYMER?p.poly:base===POLYTAN?p.tan:base===GUNMETAL?p.metal:null;
      if(tint===null)return mat;
-     if(base!==mat&&mat.dispose)mat.dispose();
+     if(mat!==base&&mat.dispose)mat.dispose();
      const clone=base.clone();clone.userData.ihSkinBase=base;clone.color.setHex(tint);return clone;
     };
     obj.material=Array.isArray(obj.material)?obj.material.map(recolor):recolor(obj.material);
@@ -106,6 +106,59 @@
   window.ihDesertSpawn=pack.spawn;
   return group;
  }
+
+ function buildProceduralMap(id){
+  const group=new THREE.Group(),snow=id==='snow-base';
+  const floorMat=new THREE.MeshStandardMaterial({color:snow?0xcbd3d6:0x42494d,roughness:snow?.96:.88,metalness:snow?0:.08});
+  const wallMat=new THREE.MeshStandardMaterial({color:snow?0x87969d:0x596168,roughness:.9});
+  const trimMat=new THREE.MeshStandardMaterial({color:snow?0x485a66:0x28343b,roughness:.72,metalness:.18});
+  const coverMat=new THREE.MeshStandardMaterial({color:snow?0x9daeb4:0x6b7478,roughness:.94});
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(76,76),floorMat);
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;group.add(floor);worldSolid.push(floor);groundMesh.push(floor);
+  function box(w,h,d,x,y,z,mat,color,solid=true,walkable=true){
+   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;group.add(m);
+   if(solid){colliders.push({minX:x-w/2,maxX:x+w/2,minY:y,maxY:y+h,minZ:z-d/2,maxZ:z+d/2});worldSolid.push(m);if(walkable)groundMesh.push(m);mapRects.push({x,z,w,d,c:color||'#626a70'});}
+   return m;
+  }
+  function barrel(x,z){
+   const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.46,1.12,12),trimMat);m.position.set(x,.56,z);m.castShadow=true;m.receiveShadow=true;group.add(m);
+   colliders.push({minX:x-.46,maxX:x+.46,minY:0,maxY:1.12,minZ:z-.46,maxZ:z+.46});worldSolid.push(m);groundMesh.push(m);mapRects.push({x,z,w:.9,d:.9,c:'#343e45'});
+  }
+  // Strong perimeter and three connected combat lanes.
+  box(76,3,1,-0,0,-37.5,wallMat,snow?'#899ba4':'#4b565d');
+  box(76,3,1,0,0,37.5,wallMat,snow?'#899ba4':'#4b565d');
+  box(1,3,76,-37.5,0,0,wallMat,snow?'#899ba4':'#4b565d');
+  box(1,3,76,37.5,0,0,wallMat,snow?'#899ba4':'#4b565d');
+  if(!snow){
+   // NIGHT HARBOR: warehouse, cargo lanes, stacked containers and dock cranes.
+   box(19,5,13,-24,0,-22,wallMat,'#56636b');box(18,5,13,24,0,-22,wallMat,'#56636b');
+   box(10,4,8,-25,0,22,wallMat,'#56636b');box(10,4,8,25,0,22,wallMat,'#56636b');
+   for(const [x,z,c] of [[-13,-10,'#8a4c35'],[-13,-2,'#496579'],[-13,6,'#8a4c35'],[13,-10,'#496579'],[13,-2,'#8a4c35'],[13,6,'#496579']]){
+    box(10,2.8,3.2,x,0,z,MAT.container,c);box(10,2.8,3.2,x,2.8,z+3.7,MAT.container,c);
+   }
+   for(const x of [-31,31]){box(.8,11,.8,x,0,0,trimMat,'#303a40');box(14,.8,.8,x,10.2,0,trimMat,'#303a40');box(.8,7,.8,x+6,3.8,0,trimMat,'#303a40');}
+   box(22,.6,3,0,0,-30,coverMat,'#778087');box(22,.6,3,0,0,30,coverMat,'#778087');
+   for(const [x,z] of [[-5,-17],[5,-17],[-5,17],[5,17],[-29,12],[29,12],[-28,-5],[28,-5]])barrel(x,z);
+   for(const [x,z] of [[-4,-7],[4,-7],[-4,9],[4,9],[-22,8],[22,8]])box(2,1.2,2,x,0,z,MAT.crate,'#8b7658');
+  }else{
+   // SNOW BASE: hangars, radar shelter, blast walls, fuel tanks and cover.
+   box(22,5,14,-23,0,-22,wallMat,'#788991');box(22,5,14,23,0,-22,wallMat,'#788991');
+   box(13,4,10,0,0,-29,trimMat,'#53636c');
+   box(16,3.6,8,-24,0,22,wallMat,'#8799a0');box(16,3.6,8,24,0,22,wallMat,'#8799a0');
+   for(const x of [-12,12]){box(3,1.6,12,x,0,-2,coverMat,'#9aaab0');box(3,1.6,12,x,0,14,coverMat,'#9aaab0');}
+   for(const [x,z] of [[-30,-6],[30,-6],[-30,8],[30,8],[0,20]])barrel(x,z);
+   for(const [x,z] of [[-8,-17],[8,-17],[-8,4],[8,4],[-20,10],[20,10],[-18,-4],[18,-4]])box(2.4,1.25,2.2,x,0,z,MAT.crate,'#78868b');
+   // Radar mast and antenna dishes.
+   box(.7,12,.7,0,0,-12,trimMat,'#485a64');
+   const dish=new THREE.Mesh(new THREE.SphereGeometry(2.1,16,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x8e9ba1,metalness:.35,roughness:.55,side:THREE.DoubleSide}));
+   dish.position.set(0,11,-12);dish.castShadow=true;group.add(dish);
+  }
+  return group;
+ }
+ window.ihMapRoutes={
+  'night-harbor':Array.from({length:10},(_,i)=>{const x=(i%5-2)*9,z=i<5?-19:19;return [[x,z],[x+5,z+7],[x,z+14],[x-5,z+7]];}),
+  'snow-base':Array.from({length:10},(_,i)=>{const x=(i%5-2)*9,z=i<5?-16:16;return [[x,z],[x+5,z+7],[x,z+14],[x-5,z+7]];})
+ };
  function snapshotMap(){
   return {colliders:colliders.slice(),worldSolid:worldSolid.slice(),groundMesh:groundMesh.slice(),ceilMesh:ceilMesh.slice(),mapRects:mapRects.slice(),extraShadows:extraShadows.slice()};
  }
@@ -116,26 +169,36 @@
   if(typeof walkable!=='undefined'&&walkable.invalidate)walkable.invalidate();
  }
  async function switchMap(id){
-  if(id!=='sector7'&&id!=='desert')return false;
-  if(!window.ihOriginalMapData||!window.ihOriginalMapGroup)return false;
+  const valid=['sector7','desert','night-harbor','snow-base'];
+  if(!valid.includes(id)||!window.ihOriginalMapData||!window.ihOriginalMapGroup)return false;
   if(id==='desert'&&!window.ihDesertMapGroup){
    const pack=await loadDesertPack();
    for(const arr of [colliders,worldSolid,groundMesh,ceilMesh,mapRects,extraShadows])arr.length=0;
+   try{window.ihDesertMapGroup=buildDesertMap(pack);scene.add(window.ihDesertMapGroup);window.ihDesertMapData=snapshotMap();}
+   catch(error){restoreMapData(window.ihOriginalMapData);throw error;}
+  }
+  if((id==='night-harbor'||id==='snow-base')&&!window.ihExtraMapGroups?.[id]){
+   for(const arr of [colliders,worldSolid,groundMesh,ceilMesh,mapRects,extraShadows])arr.length=0;
    try{
-    window.ihDesertMapGroup=buildDesertMap(pack);
-    scene.add(window.ihDesertMapGroup);
-    window.ihDesertMapData=snapshotMap();
+    const group=buildProceduralMap(id);scene.add(group);
+    window.ihExtraMapGroups=window.ihExtraMapGroups||{};window.ihExtraMapData=window.ihExtraMapData||{};
+    window.ihExtraMapGroups[id]=group;window.ihExtraMapData[id]=snapshotMap();
    }catch(error){restoreMapData(window.ihOriginalMapData);throw error;}
   }
-  const data=id==='desert'?window.ihDesertMapData:window.ihOriginalMapData;
+  const data=id==='sector7'?window.ihOriginalMapData:id==='desert'?window.ihDesertMapData:window.ihExtraMapData[id];
   restoreMapData(data);
   window.ihOriginalMapGroup.visible=id==='sector7';
   if(window.ihDesertMapGroup)window.ihDesertMapGroup.visible=id==='desert';
+  if(window.ihExtraMapGroups)Object.entries(window.ihExtraMapGroups).forEach(([key,group])=>group.visible=key===id);
   window.ihActiveMap=id;
-  SPAWN.x=id==='desert'?(window.ihDesertSpawn.x||0):0;
-  SPAWN.z=id==='desert'?(window.ihDesertSpawn.z||24):24;
-  if(id==='desert'){scene.fog.color.setHex(0xc5b38f);scene.fog.density=0.006;if(typeof sunShafts!=='undefined')sunShafts.forEach(m=>m.visible=false);}
-  else{scene.fog.color.copy(originalFogColor);scene.fog.density=originalFogDensity;if(typeof sunShafts!=='undefined')sunShafts.forEach(m=>m.visible=true);}
+  SPAWN.x=id==='sector7'?0:(id==='desert'?(window.ihDesertSpawn.x||0):0);
+  SPAWN.z=id==='sector7'?24:(id==='desert'?(window.ihDesertSpawn.z||24):24);
+  if(id==='desert'){scene.fog.color.setHex(0xc5b38f);scene.fog.density=0.006;}
+  else if(id==='night-harbor'){scene.fog.color.setHex(0x667783);scene.fog.density=0.009;}
+  else if(id==='snow-base'){scene.fog.color.setHex(0xaabdc7);scene.fog.density=0.008;}
+  else{scene.fog.color.copy(originalFogColor);scene.fog.density=originalFogDensity;}
+  if(typeof sunShafts!=='undefined')sunShafts.forEach(m=>m.visible=id==='sector7');
+  if(typeof walkable!=='undefined'&&walkable.invalidate)walkable.invalidate();
   return true;
  }
  window.ihSwitchMap=switchMap;
@@ -159,7 +222,7 @@
  overlay.innerHTML='<section id="ihSettingsPanel" dir="rtl"><h2>تنظیمات بازی</h2>'+
  '<div class="ih-setrow"><label for="ihSensitivity">حساسیت دوربین<small>سرعت چرخش دید و نشانه‌گیری</small></label><output id="ihSensitivityValue"></output><input id="ihSensitivity" type="range" min="0.5" max="2.5" step="0.1"></div>'+
  '<div class="ih-setrow"><label for="ihQuality">کیفیت گرافیک<small>حالت سبک برای گوشی‌های ضعیف‌تر</small></label><select id="ihQuality"><option value="performance">عملکرد بالا · سبک</option><option value="balanced">متعادل · پیشنهادی</option><option value="quality">کیفیت بالاتر · سنگین‌تر</option></select></div>'+
- '<div class="ih-setrow"><label for="ihWeaponSkin">ظاهر اسلحه‌ها<small>طرح رنگی مدل‌های فعلی سلاح</small></label><select id="ihWeaponSkin"><option value="factory">کارخانه‌ای · استاندارد</option><option value="desert">بیابانی · شنی</option><option value="woodland">جنگلی · سبز</option><option value="arctic">قطبی · روشن</option><option value="crimson">قرمز · تاکتیکی</option></select><div id="ihSkinSwatches"><button type="button" data-skin="factory" aria-label="کارخانه‌ای"><span style="background:linear-gradient(135deg,#444340,#77736b)"></span></button><button type="button" data-skin="desert" aria-label="بیابانی"><span style="background:linear-gradient(135deg,#9a845c,#c2a06a)"></span></button><button type="button" data-skin="woodland" aria-label="جنگلی"><span style="background:linear-gradient(135deg,#354638,#566044)"></span></button><button type="button" data-skin="arctic" aria-label="قطبی"><span style="background:linear-gradient(135deg,#c4c8ca,#8c999d)"></span></button><button type="button" data-skin="crimson" aria-label="قرمز"><span style="background:linear-gradient(135deg,#642c30,#4c3434)"></span></button></div></div><div class="ih-setrow"><label for="ihTouchScale">اندازه دکمه‌های لمسی</label><output id="ihTouchScaleValue"></output><input id="ihTouchScale" type="range" min="0.75" max="1.35" step="0.05"></div>'+
+ '<div class="ih-setrow"><label for="ihWeaponSkin">ظاهر اسلحه‌ها<small>طرح رنگی مدل‌های فعلی سلاح</small></label><select id="ihWeaponSkin"><option value="factory">کارخانه‌ای · استاندارد</option><option value="desert">بیابانی · شنی</option><option value="woodland">جنگلی · سبز</option><option value="arctic">قطبی · روشن</option><option value="crimson">قرمز · تاکتیکی</option><option value="urban">شهری · خاکستری</option><option value="gold">طلایی · ویژه</option><option value="carbon">کربن · مشکی</option><option value="tiger">تایگر · تاکتیکی</option></select><div id="ihSkinSwatches"><button type="button" data-skin="factory" aria-label="کارخانه‌ای"><span style="background:linear-gradient(135deg,#444340,#77736b)"></span></button><button type="button" data-skin="desert" aria-label="بیابانی"><span style="background:linear-gradient(135deg,#9a845c,#c2a06a)"></span></button><button type="button" data-skin="woodland" aria-label="جنگلی"><span style="background:linear-gradient(135deg,#354638,#566044)"></span></button><button type="button" data-skin="arctic" aria-label="قطبی"><span style="background:linear-gradient(135deg,#c4c8ca,#8c999d)"></span></button><button type="button" data-skin="crimson" aria-label="قرمز"><span style="background:linear-gradient(135deg,#642c30,#4c3434)"></span></button><button type="button" data-skin="urban" aria-label="شهری"><span style="background:linear-gradient(135deg,#343b45,#69717a)"></span></button><button type="button" data-skin="gold" aria-label="طلایی"><span style="background:linear-gradient(135deg,#765523,#b38a32)"></span></button><button type="button" data-skin="carbon" aria-label="کربن"><span style="background:linear-gradient(135deg,#202327,#383d43)"></span></button><button type="button" data-skin="tiger" aria-label="تایگر"><span style="background:linear-gradient(135deg,#9b6a24,#3c3020)"></span></button></div></div><div class="ih-setrow"><label for="ihTouchScale">اندازه دکمه‌های لمسی</label><output id="ihTouchScaleValue"></output><input id="ihTouchScale" type="range" min="0.75" max="1.35" step="0.05"></div>'+
  '<div class="ih-setactions"><button id="ihEditLayout" type="button">تغییر جای دکمه‌ها</button><button id="ihResetSettings" type="button">بازنشانی</button><button id="ihSaveSettings" class="primary" type="button">ذخیره تنظیمات</button><button id="ihCloseSettings" type="button">بازگشت</button></div></section>';
  document.body.appendChild(overlay);
  // Organize settings into clear, touch-friendly categories.
@@ -212,7 +275,7 @@
   weaponCards.innerHTML='';
   WEAPONS.forEach((w,i)=>{const b=document.createElement('button');b.type='button';b.className='ih-weapon-card'+(player.weapon===i?' selected':'');b.innerHTML='<span class="ih-weapon-art"><svg viewBox="0 0 180 58" aria-hidden="true"><path d="M8 26h46l12-9h35l9 8h54v8h-48l-8 8H77l-9-8H8zM42 34l9 18h10l-5-18M117 34l-4 18h9l9-18" fill="currentColor"/><path d="M78 17v-8h16v8M18 22v-6h24" stroke="currentColor" stroke-width="4" fill="none"/></svg></span><b>'+weaponNames[i]+'</b><small>'+weaponPersian[i]+'</small><i>'+(player.weapon===i?'انتخاب‌شده':'انتخاب سلاح')+'</i>';b.addEventListener('click',()=>{player.weapon=i;updateAmmoUI();refreshArsenal();});weaponCards.appendChild(b);});
   arsenalSkins.innerHTML='';
-  const palette=[['factory','استاندارد','#444340','#77736b'],['desert','بیابانی','#9a845c','#c2a06a'],['woodland','جنگلی','#354638','#566044'],['arctic','قطبی','#c4c8ca','#8c999d'],['crimson','قرمز','#642c30','#4c3434']];
+  const palette=[['factory','استاندارد','#444340','#77736b'],['desert','بیابانی','#9a845c','#c2a06a'],['woodland','جنگلی','#354638','#566044'],['arctic','قطبی','#c4c8ca','#8c999d'],['crimson','قرمز','#642c30','#4c3434'],['urban','شهری','#343b45','#69717a'],['gold','طلایی','#765523','#b38a32'],['carbon','کربن','#202327','#383d43'],['tiger','تایگر','#9b6a24','#3c3020']];
   palette.forEach(([id,label,a,b])=>{const el=document.createElement('button');el.type='button';el.className='ih-arsenal-skin'+(settings.skin===id?' selected':'');el.innerHTML='<span style="background:linear-gradient(135deg,'+a+','+b+')"></span><b>'+label+'</b>';el.addEventListener('click',()=>{skin.value=id;skin.dispatchEvent(new Event('change'));refreshArsenal();});arsenalSkins.appendChild(el);});
  }
  function openArsenal(){refreshArsenal();arsenal.classList.remove('ih-hidden');}
@@ -250,8 +313,10 @@
    '<button type="button" class="ih-map-card" data-map="desert" aria-pressed="false">'+
    '<svg viewBox="0 0 240 112" role="img" aria-label="پیش‌نمایش نقشه پایگاه بیابانی"><rect width="240" height="112" rx="8" fill="#a88e62"/><path d="M0 55H240M120 0V112" stroke="#d7bd8b" stroke-width="12"/><path d="M0 55H240M120 0V112" stroke="#8a7656" stroke-width="1.5" stroke-dasharray="7 7"/><rect x="14" y="10" width="44" height="24" rx="2" fill="#7e6a4d"/><rect x="181" y="10" width="43" height="24" rx="2" fill="#7e6a4d"/><rect x="17" y="78" width="48" height="23" rx="2" fill="#7e6a4d"/><rect x="177" y="78" width="48" height="23" rx="2" fill="#7e6a4d"/><rect x="78" y="15" width="30" height="12" rx="2" fill="#59616a"/><rect x="132" y="84" width="30" height="12" rx="2" fill="#59616a"/><path d="M70 45H102M138 66H170" stroke="#596047" stroke-width="8" stroke-linecap="round"/><circle cx="120" cy="56" r="5" fill="#e8b34b"/></svg>'+
    '<span class="ih-map-title">Desert Outpost</span><span class="ih-map-sub">پایگاه بیابانی · دانلودی</span></button></div>'+
-   '<select id="ihMapSelect" class="ih-map-select"><option value="sector7">Sector 7</option><option value="desert">Desert Outpost</option></select>'+
+   '<select id="ihMapSelect" class="ih-map-select"><option value="sector7">Sector 7</option><option value="desert">Desert Outpost</option><option value="night-harbor">Night Harbor</option><option value="snow-base">Snow Base</option></select>'+
    '<small id="ihMapStatus">نقشه بیابانی پس از دریافت، روی گوشی ذخیره می‌شود.</small>'
+  const extraCards='<button type="button" class="ih-map-card" data-map="night-harbor" aria-pressed="false"><svg viewBox="0 0 240 112" role="img" aria-label="نقشه بندر شبانه"><rect width="240" height="112" rx="8" fill="#263943"/><path d="M0 56H240" stroke="#667b82" stroke-width="14"/><rect x="12" y="12" width="56" height="30" fill="#8a4c35"/><rect x="83" y="12" width="60" height="30" fill="#496579"/><rect x="169" y="12" width="58" height="30" fill="#8a4c35"/><rect x="12" y="72" width="56" height="28" fill="#496579"/><rect x="83" y="72" width="60" height="28" fill="#8a4c35"/><rect x="169" y="72" width="58" height="28" fill="#496579"/><circle cx="120" cy="56" r="5" fill="#e8b34b"/></svg><span class="ih-map-title">Night Harbor</span><span class="ih-map-sub">بندر صنعتی · داخل برنامه</span></button><button type="button" class="ih-map-card" data-map="snow-base" aria-pressed="false"><svg viewBox="0 0 240 112" role="img" aria-label="نقشه پایگاه برفی"><rect width="240" height="112" rx="8" fill="#aebfc5"/><path d="M0 56H240M120 0V112" stroke="#dce6e9" stroke-width="12"/><rect x="12" y="10" width="54" height="30" fill="#647984"/><rect x="174" y="10" width="54" height="30" fill="#647984"/><rect x="12" y="72" width="54" height="30" fill="#82969e"/><rect x="174" y="72" width="54" height="30" fill="#82969e"/><rect x="90" y="14" width="60" height="18" fill="#4a5b65"/><circle cx="120" cy="56" r="5" fill="#e8b34b"/></svg><span class="ih-map-title">Snow Base</span><span class="ih-map-sub">پایگاه برفی · داخل برنامه</span></button>';
+  mapBox.querySelector('.ih-map-cards').insertAdjacentHTML('beforeend',extraCards);
   menuOptions.appendChild(mapBox);
   $('ihMapSelect').value=window.ihActiveMap||'sector7';$('ihMapSelect').disabled=!!window.ihMapBootLoading;
   const mapCards=Array.from(mapBox.querySelectorAll('.ih-map-card'));
