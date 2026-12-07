@@ -194,16 +194,10 @@ jobs:
           chmod 600 android/app/release-key.p12
           python3 - <<'PY'
           from pathlib import Path
-          import re
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text()
-          # Use a dedicated signing config so an existing empty/default release
-          # config cannot shadow the credentials supplied by GitHub Actions.
-          if "ironholdRelease" not in source:
-              match = re.search(r"(?m)^\s*buildTypes\s*\{", source)
-              if not match:
-                  raise SystemExit("Could not find buildTypes block in app/build.gradle")
-              signing = """
+          signing = """
+          android {
               signingConfigs {
                   ironholdRelease {
                       storeFile file("release-key.p12")
@@ -213,15 +207,14 @@ jobs:
                       keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                   }
               }
-              """
-              source = source[:match.start()] + signing + source[match.start():]
-          match = re.search(r"(buildTypes\s*\{\s*release\s*\{)(.*?)(\n\s*\})", source, re.S)
-          if not match:
-              raise SystemExit("Could not find release build type in app/build.gradle")
-          block = re.sub(r"(?m)^\s*signingConfig\s+[^\n]+\n?", "", match.group(2))
-          block = "\n            signingConfig signingConfigs.ironholdRelease\n" + block
-          source = source[:match.start(2)] + block + source[match.end(2):]
-          gradle.write_text(source)
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.ironholdRelease
+                  }
+              }
+          }
+          """
+          gradle.write_text(source + "\\n" + signing)
           PY
       - name: Build debug and signed release APKs
         env:
