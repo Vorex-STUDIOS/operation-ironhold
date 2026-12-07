@@ -4223,7 +4223,12 @@ const TEX_CAMO = makeCamoTex();
 /* Supplied soldier albedos: 8 atlas cells (SAS + seven terrorist variants).
    Each enemy gets an isolated material/UV window so variants do not overwrite
    one another and the 10-soldier scene keeps a single shared source image. */
-const TEX_SOLDIER_ATLAS = new THREE.TextureLoader().load('assets/enemy-camo-atlas.jpg');
+const SOLDIER_ATLAS_MAPS = [];
+const TEX_SOLDIER_ATLAS = new THREE.TextureLoader().load('assets/enemy-camo-atlas.jpg', ()=>{
+  /* Models may be created before the local image finishes decoding. Propagate
+     the decoded image into already-cloned per-soldier textures. */
+  for (const map of SOLDIER_ATLAS_MAPS){ map.image = TEX_SOLDIER_ATLAS.image; map.needsUpdate = true; }
+});
 TEX_SOLDIER_ATLAS.encoding = THREE.sRGBEncoding;
 TEX_SOLDIER_ATLAS.wrapS = TEX_SOLDIER_ATLAS.wrapT = THREE.RepeatWrapping;
 
@@ -4298,6 +4303,7 @@ function buildEnemyModel(variant){
   const clothMat = E_MAT.cloth.clone();
   const tile = 1 + ((variant||0) % 7); // skip SAS cell; use Terrorist 1–7
   const atlasMap = TEX_SOLDIER_ATLAS.clone();
+  SOLDIER_ATLAS_MAPS.push(atlasMap);
   atlasMap.wrapS = atlasMap.wrapT = THREE.RepeatWrapping;
   atlasMap.repeat.set(0.25, 0.5);
   atlasMap.offset.set((tile % 4) * 0.25, Math.floor(tile / 4) === 0 ? 0.5 : 0.0);
