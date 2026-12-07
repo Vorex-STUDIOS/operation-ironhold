@@ -193,7 +193,7 @@ jobs:
           # Use a dedicated signing config so an existing empty/default release
           # config cannot shadow the credentials supplied by GitHub Actions.
           if "ironholdRelease" not in source:
-              match = re.search(r"(?m)^\\s*buildTypes\\s*\\{", source)
+              match = re.search(r"(?m)^\s*buildTypes\s*\{", source)
               if not match:
                   raise SystemExit("Could not find buildTypes block in app/build.gradle")
               signing = """
@@ -208,11 +208,11 @@ jobs:
               }
               """
               source = source[:match.start()] + signing + source[match.start():]
-          match = re.search(r"(buildTypes\\s*\\{\\s*release\\s*\\{)(.*?)(\\n\\s*\\})", source, re.S)
+          match = re.search(r"(buildTypes\s*\{\s*release\s*\{)(.*?)(\n\s*\})", source, re.S)
           if not match:
               raise SystemExit("Could not find release build type in app/build.gradle")
-          block = re.sub(r"(?m)^\\s*signingConfig\\s+[^\\n]+\\n?", "", match.group(2))
-          block = "\\n            signingConfig signingConfigs.ironholdRelease\\n" + block
+          block = re.sub(r"(?m)^\s*signingConfig\s+[^\n]+\n?", "", match.group(2))
+          block = "\n            signingConfig signingConfigs.ironholdRelease\n" + block
           source = source[:match.start(2)] + block + source[match.end(2):]
           gradle.write_text(source)
           PY
