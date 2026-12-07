@@ -676,203 +676,94 @@
 
 <div id="ihStart" class="ih-overlay">
  <section class="ih-menu">
-  <div class="ih-brand"><span class="ih-mark">V</span><div><b>VOREX STUDIOS</b><small>TACTICAL DIVISION / 07</small></div></div>
-  <div class="ih-kicker">CLASSIFIED OPERATION · IRONHOLD</div>
-  <h1>OPERATION<br><em>IRONHOLD</em></h1>
-  <p class="ih-desc">منطقه ۷ تحت کنترل نیروهای دشمن است. وارد محوطه شوید و تمام اهداف را پاک‌سازی کنید.</p>
-  <div class="ih-mission"><span>ماموریت <b>پاک‌سازی انبارها</b></span><span>اهداف <b>۱۰ دشمن</b></span><span>زمان <b>۰۳:۰۰</b></span></div>
-  <button id="ihDeploy" class="ih-btn ih-primary">ورود به عملیات <span>▶</span></button>
-  <div class="ih-footer">VOREX STUDIOS · MOBILE EDITION</div>
+  <div class="ih-brand"><span class="ih-mark">V</span><div><b>VOREX STUDIOS</b><small>OPERATION IRONHOLD</small></div></div>
+  <h1>OPERATION <em>IRONHOLD</em></h1>
+  <p>منطقه ۷ را پاک‌سازی کنید. تمام ۱۰ هدف را از بین ببرید.</p>
+  <button id="ihDeploy" class="ih-btn ih-primary">شروع عملیات</button>
  </section>
 </div>
-<div id="ihHud" data-skin="modern">
- <div class="ih-topline"><div class="ih-brand-mini"><b>V</b> IRONHOLD <small>SECTOR 07</small></div><div class="ih-objective"><small>OBJECTIVE</small><b>پاک‌سازی منطقه</b></div><div class="ih-clock"><small>TIME LEFT</small><b id="ihTimer">03:00</b></div><button id="ihPause" class="ih-pause" aria-label="توقف">Ⅱ</button></div>
- <div class="ih-compass"><span>W</span><i></i><b>N</b><i></i><span>E</span><i></i><span>S</span></div>
- <div class="ih-vitals panel"><div class="ih-panel-head">وضعیت نیرو <small>VITALS</small></div><div class="vital" data-k="hp"><span class="v-ico">♥</span><span class="v-track"><span class="v-fill" id="ihHpFill" style="width:100%"></span><span class="v-num"><b id="ihHp">100</b> / 100</span></span></div><div class="vital" data-k="mp"><span class="v-ico">⬟</span><span class="v-track"><span class="v-fill" id="ihArmorFill" style="width:100%"></span><span class="v-num"><b id="ihArmor">50</b> / 50</span></span></div></div>
- <div class="ih-kills"><small>HOSTILES ELIMINATED</small><b><span id="ihKills">0</span><i>/10</i></b></div>
- <div class="ih-ammo panel">
- <div class="ih-ammo-head"><svg viewBox="0 0 96 30" aria-hidden="true"><path d="M3 10h34l5-5h12v5h37v6H57l-4 5H43l-4-5H27l-4 9h-6l3-9H3z"/></svg><small id="ihWeapon">M4 CARBINE</small></div>
- <div class="ih-ammo-line"><b id="ihMag">30</b><span>/ <i id="ihReserve">210</i></span></div>
- <div class="ih-ammo-segments" aria-hidden="true"></div>
- <small>AMMUNITION</small>
+<div id="ihHud">
+ <button id="ihGrenade" aria-label="نارنجک"><svg viewBox="0 0 48 48"><path d="M19 7h10v6l4 4v17a9 9 0 01-18 0V17l4-4zM19 7h10M22 4h4M16 20h16" /></svg><b id="ihGrenadeCount">۳</b></button>
+ <button id="ihAmmoPanel" aria-label="تعویض خشاب">
+  <div class="ih-ammo-head"><svg viewBox="0 0 100 34"><path d="M3 11h34l5-6h13v6h42v6H58l-5 6H42l-4-6H27l-4 10h-7l3-10H3z"/></svg><span id="ihWeapon">Rifle</span></div>
+  <div class="ih-ammo-numbers"><b id="ihMag">31</b><span>/ <i id="ihReserve">180</i></span></div>
+  <div class="ih-ammo-bars"><i></i><i></i></div>
+ </button>
+ <div id="ihTopActions">
+  <button id="ihLoadoutToggle" aria-label="انتخاب سلاح"><span id="ihScore">۰</span><svg viewBox="0 0 48 48"><path d="M5 8h5l5 23h22l6-16H13" /><circle cx="20" cy="38" r="2"/><circle cx="34" cy="38" r="2"/></svg></button>
+  <button id="ihPause" aria-label="توقف"><svg viewBox="0 0 32 32"><path d="M10 6v20M22 6v20"/></svg></button>
+ </div>
+ <div id="ihPauseScreen" class="ih-overlay ih-hidden"><section class="ih-menu ih-small"><h2>توقف بازی</h2><button id="ihResume" class="ih-btn ih-primary">ادامه</button><button id="ihQuit" class="ih-btn">شروع دوباره</button></section></div>
+ <div id="ihEnd" class="ih-overlay ih-hidden"><section class="ih-menu ih-small"><h2 id="ihEndTitle">پایان عملیات</h2><p id="ihEndDesc">عملیات به پایان رسید.</p><div>اهداف حذف‌شده: <b id="ihEndKills">0 / 10</b></div><button id="ihAgain" class="ih-btn ih-primary">تلاش دوباره</button></section></div>
 </div>
- <div id="ihLoadoutDock">
- <button id="ihLoadoutToggle" aria-label="باز کردن انتخاب سلاح"><span id="ihScore">۰</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.2 12.1a2 2 0 002 1.6h8.9a2 2 0 001.9-1.4L22 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="18" cy="20" r="1.5" fill="currentColor"/></svg></button>
- <small>LOADOUT</small>
-</div>
-<div class="ih-feed" id="ihFeed"></div>
-</div>
-<div id="ihPauseScreen" class="ih-overlay ih-hidden"><section class="ih-menu ih-small"><div class="ih-kicker">OPERATION ON HOLD</div><h2>مکث عملیات</h2><p>ماموریت متوقف شده است.</p><button id="ihResume" class="ih-btn ih-primary">ادامه عملیات</button><button id="ihQuit" class="ih-btn">شروع دوباره</button></section></div>
-<div id="ihEnd" class="ih-overlay ih-hidden"><section class="ih-menu ih-small"><div class="ih-kicker">MISSION DEBRIEF</div><h2 id="ihEndTitle">گزارش عملیات</h2><p id="ihEndDesc">عملیات به پایان رسید.</p><div class="ih-mission"><span>اهداف حذف‌شده <b id="ihEndKills">0 / 10</b></span></div><button id="ihAgain" class="ih-btn ih-primary">تلاش دوباره</button></section></div>
 <style id="ironhold-ui-overrides">
-#startScreen,#endScreen,#pause{visibility:hidden!important;pointer-events:none!important;opacity:0!important}
-#hud #mapWrap,#hud #top,#hud #feed,#hud #comms,#hud #vitals,#hud #slots,#hud #ammo{visibility:hidden!important;opacity:0!important}
-#ihHud{position:absolute;inset:0;z-index:12;pointer-events:none;color:#f4f4f4;font-family:Arial,Tahoma,sans-serif;--accent:#f5a623}
-.ih-topline{position:absolute;top:12px;left:14px;right:14px;display:flex;align-items:center;gap:12px;min-height:44px;background:linear-gradient(90deg,rgba(10,12,15,.88),rgba(10,12,15,.5));border-left:3px solid #f5a623;padding:7px 12px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
-.ih-brand-mini{font-weight:900;letter-spacing:1px;font-size:12px}.ih-brand-mini>b{display:inline-grid;place-items:center;background:#f5a623;color:#17191c;width:24px;height:24px;margin-right:5px}.ih-brand-mini small,.ih-objective small,.ih-clock small{display:block;color:#aeb2b8;font-size:8px;letter-spacing:1.5px}
-.ih-objective{margin:auto;font-size:12px}.ih-clock{text-align:center}.ih-clock>b{font:700 19px monospace;color:#f5a623}.ih-pause{pointer-events:auto;background:#292d32;border:1px solid #72777e;color:white;font-size:19px;width:38px;height:34px}
-.ih-compass{position:absolute;top:68px;left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;background:rgba(8,10,12,.58);padding:4px 14px;font:12px monospace;color:#c9cdd2}.ih-compass b{color:#f5a623}.ih-compass i{height:8px;border-left:1px solid #777}
-.ih-vitals{position:absolute;bottom:18px;left:18px;width:min(230px,32vw);padding:10px 12px;background:rgba(13,16,19,.88)!important;border:1px solid #62666c!important;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%)}
-.ih-panel-head{font-size:11px;font-weight:bold;letter-spacing:1px;margin-bottom:8px}.ih-panel-head small{float:right;color:#9da3aa;font:9px monospace}
-.ih-vitals .vital{height:20px;margin:6px 0}.ih-vitals .v-ico{font-size:13px;color:white}.ih-vitals .v-track{height:14px;background:#17191d!important}.ih-vitals [data-k=hp] .v-fill{background:#d8332f!important}.ih-vitals [data-k=mp] .v-fill{background:#c28a2e!important}.ih-vitals .v-num{font:10px monospace}
-.ih-kills{position:absolute;right:20px;top:78px;text-align:right;background:rgba(10,12,15,.7);padding:7px 12px;border-right:2px solid #f5a623}.ih-kills small,.ih-ammo>small{display:block;font:8px monospace;letter-spacing:1px;color:#aeb2b8}.ih-kills>b{font:700 24px monospace}.ih-kills i{font-size:13px;color:#aeb2b8;font-style:normal}
-.ih-ammo{position:absolute;right:18px;bottom:18px;min-width:155px;padding:10px 14px;background:rgba(13,16,19,.9)!important;border:1px solid #62666c!important;text-align:right}.ih-ammo-line{display:flex;justify-content:flex-end;align-items:baseline;gap:7px}.ih-ammo-line>b{font:700 34px monospace;color:#f5a623}.ih-ammo-line>span{font:14px monospace;color:#ddd}.ih-ammo-line i{font-style:normal}
-.ih-feed{position:absolute;right:18px;top:130px;text-align:right}.ih-feed .kf{background:rgba(10,12,15,.72);padding:4px 8px;margin:3px;font-size:10px}
-.ih-overlay{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,rgba(38,43,48,.84),rgba(3,5,7,.97));padding:16px;color:#f3f4f5;font-family:Arial,Tahoma,sans-serif}.ih-hidden{display:none!important}
-.ih-menu{width:min(540px,92vw);padding:clamp(18px,4vw,36px);background:linear-gradient(145deg,#292d32,#15181c 68%);border:1px solid #666b71;border-top:3px solid #f5a623;box-shadow:0 18px 70px #000b;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
-.ih-brand{display:flex;align-items:center;gap:10px;margin-bottom:24px}.ih-mark{display:grid;place-items:center;width:42px;height:42px;background:#f5a623;color:#151719;font-weight:900;font-size:25px;clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%)}.ih-brand b{display:block;letter-spacing:2px;font-size:13px}.ih-brand small{color:#9da3aa;font:9px monospace;letter-spacing:2px}
-.ih-kicker{font:10px monospace;letter-spacing:2px;color:#f5a623}.ih-menu h1{font-size:clamp(30px,6vw,48px);line-height:.98;letter-spacing:2px;margin:12px 0}.ih-menu h1 em{color:#f5a623;font-style:normal}.ih-menu h2{font-size:clamp(25px,5vw,36px);margin:12px 0}.ih-desc,.ih-menu p{font-size:13px;line-height:1.9;color:#c4c8cc}.ih-mission{display:flex;gap:12px;justify-content:space-between;border-block:1px solid #484d53;padding:12px 0;margin:18px 0;font-size:10px;color:#9da3aa}.ih-mission span{display:grid;gap:5px}.ih-mission b{color:#f2f3f4;font-size:12px}.ih-btn{pointer-events:auto;width:100%;margin-top:9px;min-height:44px;background:#30343a;border:1px solid #747a82;color:white;font-weight:700;letter-spacing:1px}.ih-primary{background:linear-gradient(#f6b63d,#d78b18);border-color:#ffcf77;color:#17191c}.ih-primary span{float:right;margin-right:14px}.ih-footer{margin-top:22px;text-align:center;font:9px monospace;letter-spacing:2px;color:#777e86}.ih-small{max-width:400px;text-align:center}.ih-small .ih-btn{margin-top:14px}
-@media(max-height:430px){.ih-topline{top:5px;left:7px;right:7px;min-height:36px;padding:4px 8px}.ih-compass{top:48px}.ih-vitals,.ih-ammo{bottom:8px}.ih-kills{top:57px}.ih-vitals{left:8px}.ih-ammo{right:8px}.ih-menu{padding:14px 22px}.ih-brand{margin-bottom:10px}.ih-menu h1{font-size:30px;margin:7px 0}.ih-mission{margin:8px 0;padding:7px 0}.ih-footer{margin-top:8px}}
-@media(max-width:600px){.ih-objective{display:none}.ih-vitals{width:34vw;min-width:120px}.ih-ammo{min-width:125px}.ih-kills{right:8px}.ih-compass{top:56px}}
-
-/* ===== Ironhold mobile HUD layout correction (1536x709 and responsive) ===== */
-#ihHud{z-index:22;overflow:hidden}
-.ih-topline{top:clamp(8px,1.5vh,14px);left:clamp(10px,1.2vw,18px);right:clamp(10px,1.2vw,18px);min-height:clamp(42px,7vh,58px);padding:6px clamp(9px,1.3vw,20px);gap:clamp(8px,1.6vw,24px)}
-.ih-brand-mini{font-size:clamp(11px,.95vw,15px);white-space:nowrap}
-.ih-brand-mini>b{width:clamp(25px,3vw,38px);height:clamp(25px,5vh,38px);font-size:clamp(15px,1.5vw,21px)}
-.ih-objective{font-size:clamp(11px,1vw,15px);text-align:center}
-.ih-clock>b{font-size:clamp(19px,2.4vw,30px)}
-.ih-pause{flex:0 0 auto;width:clamp(42px,4.2vw,54px);height:clamp(38px,5.6vh,48px);font-size:clamp(18px,1.8vw,23px)}
-.ih-compass{top:clamp(62px,10vh,82px);padding:4px clamp(12px,2vw,22px);gap:clamp(10px,1.7vw,20px);font-size:clamp(11px,1vw,14px)}
-.ih-vitals{left:clamp(12px,1.4vw,22px);top:clamp(105px,16vh,128px);bottom:auto;width:clamp(178px,19vw,250px);padding:9px 11px}
-.ih-panel-head{font-size:clamp(10px,.85vw,12px);margin-bottom:6px}
-.ih-vitals .vital{height:18px;margin:5px 0}
-.ih-kills{right:clamp(12px,1.5vw,24px);top:clamp(105px,16vh,128px);padding:7px 11px}
-.ih-kills small{font-size:clamp(8px,.72vw,10px)}
-.ih-kills>b{font-size:clamp(22px,2.1vw,30px)}
-.ih-ammo{right:clamp(12px,1.5vw,24px);top:clamp(165px,25vh,205px);bottom:auto;min-width:clamp(135px,14vw,190px);padding:8px 12px}
-.ih-ammo-line>b{font-size:clamp(28px,3vw,40px)}
-.ih-ammo>small{font-size:clamp(8px,.72vw,10px)}
-#mobileControls{z-index:26}
-#movePad{left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:clamp(112px,13vw,154px);height:clamp(112px,13vw,154px);border-width:2px}
-#moveStick{left:calc(50% - 23px);top:calc(50% - 23px);width:46px;height:46px}
-#mobileControls .mBtn{min-width:clamp(48px,5.2vw,66px);height:clamp(48px,5.2vw,66px);padding:0 8px;font-size:clamp(10px,.95vw,13px);border-radius:13px}
-#fireBtn{right:max(22px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:clamp(70px,7.2vw,94px);height:clamp(70px,7.2vw,94px);min-width:clamp(70px,7.2vw,94px);border-radius:50%}
-#adsBtn{right:clamp(108px,12.5vw,174px);bottom:max(22px,env(safe-area-inset-bottom))}
-#reloadBtn{right:max(28px,env(safe-area-inset-right));bottom:clamp(104px,17vh,136px)}
-#jumpBtn{right:clamp(108px,12.5vw,174px);bottom:clamp(104px,17vh,136px)}
-#sprintBtn{left:clamp(140px,16vw,205px);bottom:max(22px,env(safe-area-inset-bottom))}
-#crouchBtn{left:clamp(140px,16vw,205px);bottom:clamp(82px,13vh,106px)}
-#weaponBtn{right:max(28px,env(safe-area-inset-right));top:48%;height:clamp(46px,5.2vw,62px)}
-#pauseBtn{display:none!important}
-@media (orientation:landscape) and (max-height:520px){
- .ih-topline{min-height:38px;top:5px}
- .ih-compass{top:48px}
- .ih-vitals{top:86px;width:clamp(160px,18vw,220px)}
- .ih-kills{top:86px}
- .ih-ammo{top:142px}
- #movePad{width:clamp(100px,18vh,126px);height:clamp(100px,18vh,126px);bottom:12px}
- #moveStick{left:calc(50% - 21px);top:calc(50% - 21px);width:42px;height:42px}
- #fireBtn{width:clamp(64px,14vh,78px);height:clamp(64px,14vh,78px);min-width:clamp(64px,14vh,78px);bottom:12px}
- #reloadBtn,#jumpBtn{bottom:88px}
- #adsBtn,#sprintBtn{bottom:12px}
- #crouchBtn{bottom:74px}
+/* Only the controls present in the supplied reference are visible during play. */
+#startScreen,#endScreen,#pause{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#hud #mapWrap,#hud #top,#hud #feed,#hud #comms,#hud #vitals,#hud #slots,#hud #ammo{display:none!important;visibility:hidden!important;opacity:0!important}
+#ihHud{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden;font-family:Arial,Tahoma,sans-serif;color:#f8f8f8}
+.ih-overlay{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:rgba(9,12,17,.88);padding:20px;color:#fff;font-family:Arial,Tahoma,sans-serif}
+.ih-hidden{display:none!important}
+.ih-menu{width:min(440px,88vw);padding:26px 22px;background:rgba(20,25,32,.96);border:1px solid #aeb5bd;border-radius:18px;text-align:center;box-shadow:0 12px 40px #0008}
+.ih-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:24px}
+.ih-mark{display:grid;place-items:center;width:42px;height:42px;background:#f3b73e;color:#17191d;font-size:27px;font-weight:900}
+.ih-brand b,.ih-brand small{display:block}.ih-brand b{letter-spacing:2px}.ih-brand small{font-size:10px;letter-spacing:1.5px;color:#c5c9cf}
+.ih-menu h1{font-size:clamp(25px,7vw,38px);margin:10px 0}.ih-menu h1 em{font-style:normal;color:#f3b73e}
+.ih-menu p{color:#d5d9de;line-height:1.8}
+.ih-btn{width:100%;min-height:48px;margin-top:12px;border:1px solid #c5cbd2;border-radius:12px;background:#333c48;color:#fff;font-size:16px;font-weight:700}
+.ih-primary{background:#e5ad38;border-color:#ffe0a0;color:#17191d}
+.ih-small{max-width:330px}
+#ihGrenade{position:absolute;pointer-events:auto;left:18.5%;top:.4%;width:min(15vw,7.5vh);height:min(15vw,7.5vh);min-width:58px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:1px solid #ffffff35;border-radius:8px;background:rgba(63,66,69,.62);color:#fff;box-shadow:0 2px 9px #0003;backdrop-filter:blur(4px)}
+#ihGrenade svg{width:42%;height:55%;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#ihGrenade b{font-size:clamp(12px,2.1vh,20px);font-weight:500;color:#e5e5e5}
+#ihAmmoPanel{position:absolute;pointer-events:auto;right:2%;top:1%;width:min(37vw,390px);height:auto;padding:0;border:0;background:transparent;color:#fff;text-align:right;text-shadow:0 2px 5px #0007}
+.ih-ammo-head{display:flex;align-items:center;justify-content:flex-end;gap:12px;height:clamp(28px,5vh,54px)}
+.ih-ammo-head svg{width:62%;height:100%;fill:#fff;filter:drop-shadow(0 2px 4px #0006)}
+.ih-ammo-head span{font-size:clamp(12px,2.2vh,22px);color:#eee}
+.ih-ammo-numbers{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;margin-top:-1px}
+.ih-ammo-numbers b{font-size:clamp(34px,6.2vh,66px);line-height:1;font-weight:800}
+.ih-ammo-numbers span{font-size:clamp(17px,3vh,32px);color:#eee}
+.ih-ammo-numbers i{font-style:normal}
+.ih-ammo-bars{margin-top:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.ih-ammo-bars i{display:block;width:100%;height:clamp(7px,1.2vh,13px);border-radius:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.92) 0 8px,transparent 8px 13px);filter:drop-shadow(0 1px 2px #0005)}
+.ih-ammo-bars i:last-child{width:48%;margin-right:52%}
+#ihTopActions{position:absolute;pointer-events:none;left:53%;top:16.7%;display:flex;align-items:center;gap:3.2vw}
+#ihTopActions button{pointer-events:auto;display:grid;place-items:center;height:min(15vw,7.5vh);min-height:58px;border-radius:18px;background:rgba(48,52,57,.76);border:2px solid rgba(255,255,255,.38);box-shadow:0 3px 12px #0004;backdrop-filter:blur(5px);color:#fff}
+#ihLoadoutToggle{width:min(23vw,220px);grid-template-columns:1fr 1fr!important;color:#f4c51d!important;border:2px solid rgba(226,194,61,.8)!important}
+#ihLoadoutToggle span{font-size:clamp(10px,1.7vh,16px);color:#fff}
+#ihLoadoutToggle svg{width:38%;height:60%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#ihPause{width:min(15vw,145px)}
+#ihPause svg{width:42%;height:55%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+#ihWeaponTray{display:none;position:absolute;z-index:30;pointer-events:auto;top:25%;left:53%;gap:8px}
+#ihWeaponTray.ih-tray-open{display:flex}
+.ih-weapon-slot{width:min(17vw,120px);height:min(13vw,95px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #ffffff80;border-radius:13px;background:rgba(45,49,54,.9);color:#fff}
+.ih-weapon-slot svg{width:85%;height:44%;fill:#fff}.ih-weapon-slot b{font-size:9px}.ih-weapon-slot small{display:none}
+.ih-weapon-slot.selected{border:2px solid #e6bd39}
+#mobileControls{position:absolute;inset:0;z-index:28;pointer-events:none;overflow:hidden;touch-action:none}
+#movePad{position:absolute;left:0;top:22%;bottom:0;width:44%;height:78%;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;pointer-events:auto;touch-action:none}
+#moveStick{display:none!important}
+#mobileControls .mBtn{pointer-events:auto;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 5px;border-radius:50%;color:#fff;font-weight:700;text-shadow:0 2px 5px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+#mobileControls .mBtn svg{width:47%;height:47%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #0007)}
+#mobileControls .mBtn span{font-size:clamp(12px,2.3vh,23px);line-height:1.1}
+#fireBtn{left:54.5%;top:56.7%;width:min(38vw,19vh);height:min(38vw,19vh);border:4px solid rgba(244,147,164,.94);background:radial-gradient(circle at 34% 25%,rgba(245,132,153,.98),rgba(189,44,68,.97) 65%,rgba(91,19,37,.98));box-shadow:inset 0 4px 15px #fff5,0 0 0 4px #f4a1b222,0 7px 22px #0006}
+#fireBtn svg{width:58%;height:58%;stroke-width:3.1}
+#adsBtn{left:35%;top:50.5%;width:min(24vw,12vh);height:min(24vw,12vh);border:3px solid rgba(255,255,255,.84);background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.95),rgba(195,201,207,.82) 70%,rgba(107,116,126,.86));box-shadow:inset 0 3px 13px #fff8,0 5px 16px #0005;color:#fff}
+#sprintBtn{left:60.5%;top:43.5%;width:min(25vw,12vh);height:min(25vw,12vh);border:3px solid rgba(155,205,255,.95);background:radial-gradient(circle at 35% 25%,rgba(245,249,255,.9),rgba(135,164,193,.8) 70%,rgba(56,85,118,.9));box-shadow:inset 0 3px 13px #fff8,0 5px 16px #0005;color:#fff}
+#knifeBtn{left:-1%;top:53%;width:min(21vw,10.5vh);height:min(21vw,10.5vh);border:3px solid rgba(205,211,217,.68);background:radial-gradient(circle at 35% 25%,rgba(75,81,88,.78),rgba(17,21,26,.88) 72%);box-shadow:inset 0 3px 11px #fff2,0 5px 16px #0006}
+#crouchBtn{left:26%;top:68%;width:min(21vw,10.5vh);height:min(21vw,10.5vh);border:3px solid rgba(205,211,217,.72);background:radial-gradient(circle at 35% 25%,rgba(74,80,87,.82),rgba(17,21,26,.92) 72%);box-shadow:inset 0 3px 11px #fff2,0 5px 16px #0006}
+#mobileControls .mBtn.active{filter:brightness(1.22);transform:scale(.96)}
+@media (orientation:landscape){
+ #ihGrenade{left:1%;top:2%;width:min(9vw,12vh);height:min(9vw,12vh)}
+ #ihAmmoPanel{right:2%;top:2%;width:min(26vw,40vh)}
+ #ihTopActions{left:auto;right:2%;top:17%;gap:12px}
+ #ihLoadoutToggle{width:min(12vw,18vh)}
+ #ihPause{width:min(9vw,13vh)}
+ #sprintBtn{left:75%;top:42%;width:min(13vw,24vh);height:min(13vw,24vh)}
+ #adsBtn{left:64%;top:58%;width:min(12vw,22vh);height:min(12vw,22vh)}
+ #fireBtn{left:82%;top:58%;width:min(17vw,30vh);height:min(17vw,30vh)}
+ #knifeBtn{left:3%;top:68%;width:min(10vw,18vh);height:min(10vw,18vh)}
+ #crouchBtn{left:17%;top:76%;width:min(10vw,18vh);height:min(10vw,18vh)}
+ #movePad{width:40%;top:25%}
 }
-@media (orientation:portrait){
- .ih-topline{gap:6px}
- .ih-objective{display:none}
- .ih-vitals{top:76px;width:min(42vw,210px)}
- .ih-kills{top:76px}
- .ih-ammo{top:135px}
- #movePad{width:116px;height:116px}
- #fireBtn{width:72px;height:72px;min-width:72px}
- #sprintBtn{left:132px}
- #crouchBtn{left:132px}
-}
-
-
-/* ===== FINAL HUD hierarchy pass: tuned for 1536x709 landscape ===== */
-#ihHud{--panel:rgba(9,15,23,.78);--edge:rgba(232,239,247,.22);--gold:#f2b544}
-.ih-topline{top:9px!important;left:16px!important;right:16px!important;height:62px!important;min-height:62px!important;padding:6px 16px!important;border-radius:8px!important;clip-path:none!important;box-shadow:0 6px 24px #0003;backdrop-filter:blur(10px)}
-.ih-brand-mini{font-size:14px!important;letter-spacing:1.2px}
-.ih-brand-mini>b{width:34px!important;height:34px!important;font-size:21px}
-.ih-brand-mini small{font-size:9px!important}
-.ih-objective{font-size:14px!important;line-height:1.3}
-.ih-objective small,.ih-clock small{font-size:9px!important;letter-spacing:2px}
-.ih-clock>b{font-size:28px!important}
-.ih-pause{width:48px!important;height:48px!important;border-radius:12px!important;font-size:23px!important}
-.ih-compass{top:82px!important;padding:5px 18px!important;gap:18px!important;border:1px solid #ffffff20;border-radius:6px;background:rgba(8,14,22,.58)!important;backdrop-filter:blur(8px)}
-#ihWeaponTray{top:92px!important;left:22px!important;gap:8px!important}
-.ih-weapon-slot{width:88px!important;height:70px!important;border-radius:13px!important;background:rgba(12,20,30,.78)!important;border:1px solid rgba(236,243,250,.24)!important;box-shadow:0 5px 18px #0004!important}
-.ih-weapon-slot svg{height:30px!important;width:92%!important;fill:#edf3fa!important}
-.ih-weapon-slot b{font-size:8px!important;letter-spacing:1px!important}
-.ih-weapon-slot.selected{border:1.5px solid var(--gold)!important;background:linear-gradient(145deg,rgba(174,121,42,.62),rgba(12,20,30,.9))!important;box-shadow:0 0 0 2px #f2b54420,0 6px 18px #0005!important}
-.ih-vitals{top:auto!important;bottom:clamp(164px,23vh,178px)!important;left:22px!important;width:220px!important;padding:10px 12px!important;border:1px solid var(--edge)!important;border-radius:12px!important;clip-path:none!important;background:var(--panel)!important;box-shadow:0 6px 20px #0004!important;backdrop-filter:blur(10px)}
-.ih-panel-head{font-size:11px!important;letter-spacing:.5px!important;margin-bottom:8px!important}
-.ih-panel-head small{font-size:9px!important}
-.ih-vitals .vital{height:18px!important;margin:6px 0!important}
-.ih-vitals .v-track{height:12px!important;border-radius:5px!important;overflow:hidden}
-.ih-vitals .v-num{font-size:10px!important}
-.ih-kills{top:104px!important;right:20px!important;min-width:210px;padding:9px 14px!important;border-radius:10px!important;border-right:3px solid var(--gold)!important;background:var(--panel)!important;box-shadow:0 5px 18px #0003;backdrop-filter:blur(9px)}
-.ih-kills small{font-size:9px!important;letter-spacing:1.5px!important}
-.ih-kills>b{font-size:28px!important}
-.ih-ammo{top:188px!important;right:20px!important;bottom:auto!important;min-width:210px!important;padding:10px 14px!important;border:1px solid var(--edge)!important;border-radius:12px!important;background:var(--panel)!important;box-shadow:0 5px 18px #0003;backdrop-filter:blur(9px)}
-.ih-ammo>small{font-size:9px!important;letter-spacing:1.4px!important}
-.ih-ammo-line>b{font-size:36px!important}
-.ih-ammo-line>span{font-size:17px!important}
-#movePad{left:24px!important;bottom:20px!important;width:132px!important;height:132px!important;border:2px solid #e6edf477!important;background:rgba(12,19,29,.56)!important;box-shadow:inset 0 0 0 8px #ffffff08,0 5px 18px #0004!important}
-#moveStick{left:calc(50% - 23px)!important;top:calc(50% - 23px)!important;width:46px!important;height:46px!important}
-#mobileControls .mBtn{min-width:58px!important;height:58px!important;border-radius:18px!important;padding:4px 8px!important;font-size:12px!important;background:rgba(16,25,37,.82)!important;border:1px solid #e2eaf477!important;box-shadow:0 5px 16px #0004!important;backdrop-filter:blur(8px)}
-#fireBtn{right:24px!important;bottom:20px!important;width:104px!important;height:104px!important;min-width:104px!important;border-radius:50%!important;font-size:14px!important;background:radial-gradient(circle at 35% 30%,rgba(198,61,68,.96),rgba(104,24,36,.94))!important;border:2px solid #f5a4a8!important;box-shadow:0 0 0 5px #d84a4a22,0 7px 22px #0005!important}
-#adsBtn{right:146px!important;bottom:38px!important}
-#reloadBtn{right:34px!important;bottom:146px!important}
-#jumpBtn{right:110px!important;bottom:146px!important}
-#sprintBtn{left:174px!important;bottom:24px!important}
-#crouchBtn{left:174px!important;bottom:94px!important}
-#weaponBtn,#pauseBtn{display:none!important}
-@media (orientation:landscape) and (max-height:520px){
- .ih-topline{height:42px!important;min-height:42px!important;top:5px!important;padding:3px 9px!important}
- .ih-brand-mini>b{width:27px!important;height:27px!important}
- .ih-clock>b{font-size:20px!important}
- .ih-pause{height:34px!important;width:38px!important}
- .ih-compass{top:52px!important}
- #ihWeaponTray{top:58px!important}
- .ih-weapon-slot{height:52px!important;width:70px!important}
- .ih-vitals{bottom:132px!important;width:190px!important}
- .ih-kills{top:64px!important}
- .ih-ammo{top:144px!important;min-width:170px!important}
- #movePad{width:108px!important;height:108px!important;bottom:12px!important}
- #fireBtn{width:78px!important;height:78px!important;min-width:78px!important;bottom:12px!important}
- #reloadBtn,#jumpBtn{bottom:92px!important}
- #sprintBtn{bottom:12px!important}
- #crouchBtn{bottom:72px!important}
- #adsBtn{bottom:20px!important}
-}
-@media (max-width:900px){
- .ih-topline{left:8px!important;right:8px!important;top:6px!important;padding:4px 8px!important}
- .ih-brand-mini{font-size:10px!important}
- .ih-brand-mini>b{width:27px!important;height:27px!important}
- .ih-objective{font-size:11px!important}
- .ih-clock>b{font-size:20px!important}
- #ihWeaponTray{left:10px!important;gap:4px!important}
- .ih-weapon-slot{width:58px!important;height:50px!important}
- .ih-weapon-slot svg{height:20px!important}
- .ih-weapon-slot b{font-size:6px!important}
- .ih-vitals{left:10px!important;width:150px!important;bottom:128px!important}
- .ih-kills{right:10px!important;top:94px!important;min-width:145px!important}
- .ih-ammo{right:10px!important;top:178px!important;min-width:145px!important}
- #movePad{left:12px!important;width:104px!important;height:104px!important;bottom:12px!important}
- #sprintBtn,#crouchBtn{left:124px!important}
- #sprintBtn{bottom:12px!important}
- #crouchBtn{bottom:70px!important}
- #fireBtn{right:12px!important;bottom:12px!important;width:76px!important;height:76px!important;min-width:76px!important}
- #reloadBtn{right:20px!important;bottom:98px!important}
- #jumpBtn{right:96px!important;bottom:98px!important}
- #adsBtn{right:96px!important;bottom:12px!important}
-}
-@media (orientation:portrait){
- #ihWeaponTray{top:80px!important;left:10px!important;flex-direction:column!important}
- .ih-weapon-slot{width:58px!important;height:48px!important}
- .ih-vitals{left:10px!important;bottom:140px!important;top:auto!important}
- .ih-kills{top:82px!important;right:10px!important}
- .ih-ammo{top:160px!important;right:10px!important}
- #movePad{bottom:12px!important}
- #fireBtn{bottom:12px!important}
- #adsBtn{right:96px!important;bottom:12px!important}
- #reloadBtn{right:12px!important;bottom:98px!important}
- #jumpBtn{right:96px!important;bottom:98px!important}
-}
-
 </style>
 <div id="boot">LOADING ORDNANCE…</div>
 <div id="err"></div>
@@ -4928,7 +4819,7 @@ const player = {
 };
 const G = {
   running:false, over:false, paused:false, started:false,
-  time:180, kills:0, headshots:0, shots:0, hits:0, elapsed:0,
+  time:180, kills:0, headshots:0, shots:0, hits:0, elapsed:0, grenades:3,
   dmgFlash:0, lowPulse:0, hbTimer:0, killFlash:0,
   grace:GRACE_TIME          // hostiles hold fire while you get your bearings
 };
@@ -4979,20 +4870,15 @@ function updateAmmoUI(){
 }
 
 function syncIronHUD(){
- const $ih=id=>document.getElementById(id);
- if(!$ih('ihHud'))return;
- $ih('ihHp').textContent=String(Math.max(0,Math.round(player.hp)));
- $ih('ihArmor').textContent=String(Math.max(0,Math.round(player.armor)));
- $ih('ihHpFill').style.width=clamp(player.hp,0,100)+'%';
- $ih('ihArmorFill').style.width=clamp(player.armor/50*100,0,100)+'%';
+ const el=id=>document.getElementById(id);
  const w=WEAPONS[player.weapon];
- $ih('ihMag').textContent=w.mag;$ih('ihReserve').textContent=w.res;$ih('ihWeapon').textContent=w.name;
- $ih('ihKills').textContent=String(G.kills);
- $ih('ihScore').textContent=(G.kills*100).toLocaleString('fa-IR');
- document.querySelectorAll('[data-weapon-slot]').forEach((el,i)=>el.classList.toggle('selected',i===player.weapon));
- $ih('ihTimer').textContent=$('timer').textContent;
- $ih('ihHud').style.display=G.started?'block':'none';
- $ih('ihPauseScreen').classList.toggle('ih-hidden',!G.paused);
+ if(el('ihMag'))el('ihMag').textContent=w.mag;
+ if(el('ihReserve'))el('ihReserve').textContent=w.res;
+ if(el('ihWeapon'))el('ihWeapon').textContent=w.id==='rifle'?'Rifle':w.id==='shotgun'?'Shotgun':w.id==='sniper'?'Sniper':'Pistol';
+ if(el('ihGrenadeCount'))el('ihGrenadeCount').textContent=String(G.grenades??3).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+ document.querySelectorAll('[data-weapon-slot]').forEach((slot,i)=>slot.classList.toggle('selected',i===player.weapon));
+ if(el('ihHud'))el('ihHud').style.display=G.started?'block':'none';
+ if(el('ihPauseScreen'))el('ihPauseScreen').classList.toggle('ih-hidden',!G.paused);
 }
 
 function showHitmark(kill){
@@ -5591,6 +5477,55 @@ function killEnemy(e, head, dir){
              ex => pick([e.name+' IS DOWN — '+bearingWord(ex), 'MAN DOWN, CONVERGE',
                          'WE LOST '+e.name+', PUSH IN']), 0.85);
   if (G.kills>=10) endGame(true);
+}
+
+let knifeReadyAt=0;
+function knifeAttack(){
+ if(!G.running||performance.now()<knifeReadyAt)return;
+ knifeReadyAt=performance.now()+620;
+ camera.getWorldDirection(_fwd);
+ let target=null,best=2.35;
+ for(const e of enemies){
+  if(e.dead)continue;
+  const to=e.obj.position.clone().sub(player.pos);to.y=0;
+  const dist=to.length();
+  if(dist>=best||dist<0.05)continue;
+  to.normalize();
+  if(to.dot(_fwd)<0.20||!hasLOS(e))continue;
+  target=e;best=dist;
+ }
+ if(target){
+  const dir=target.obj.position.clone().sub(player.pos).normalize();
+  damageEnemy(target,100,false,dir,target.obj.position);
+  G.killFlash=Math.max(G.killFlash,.25);
+ }
+ if(SFX.boltClick)SFX.boltClick();
+}
+function throwTacticalGrenade(){
+ if(!G.running||G.grenades<=0)return;
+ G.grenades--;syncIronHUD();
+ camera.getWorldDirection(_fwd);
+ const blast=player.pos.clone().addScaledVector(_fwd,4.8);
+ blast.y=0.65;
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshStandardMaterial({color:0x303b36,roughness:.9}));
+ shell.position.copy(camera.position).addScaledVector(_fwd,.55);
+ scene.add(shell);
+ const from=shell.position.clone(),to=blast.clone(),started=performance.now(),duration=720;
+ const animate=()=>{
+  const t=clamp((performance.now()-started)/duration,0,1);
+  shell.position.lerpVectors(from,to,t);shell.position.y+=Math.sin(t*Math.PI)*1.5;
+  if(t<1){requestAnimationFrame(animate);return;}
+  scene.remove(shell);shell.geometry.dispose();shell.material.dispose();
+  const flash=new THREE.Mesh(new THREE.SphereGeometry(3.2,12,8),new THREE.MeshBasicMaterial({color:0xffb35a,transparent:true,opacity:.22,depthWrite:false}));
+  flash.position.copy(to);scene.add(flash);
+  for(const e of enemies){
+   if(e.dead)continue;
+   const d=e.obj.position.distanceTo(to);
+   if(d<5.2){const dir=e.obj.position.clone().sub(to).normalize();damageEnemy(e,Math.round(165*(1-d/5.2)),false,dir,to);}
+  }
+  setTimeout(()=>{scene.remove(flash);flash.geometry.dispose();flash.material.dispose()},180);
+ };
+ requestAnimationFrame(animate);
 }
 
 /* viewmodel recoil impulse */
@@ -6816,6 +6751,7 @@ function updateViewmodel(dt, mdx, mdy){
    19. GAME FLOW
    ========================================================================= */
 function resetWorldState(){
+  G.grenades=3;
   for (const w of WEAPONS){ w.mag=w.magSize; w.res=w.reserve; w.spread=w.spreadBase; w.semi=false;
                             w.vm.group.visible=false; }
   player.pos.set(SPAWN.x,0,SPAWN.z); player.vel.set(0,0,0);
@@ -7065,32 +7001,29 @@ function frame(now){
 requestAnimationFrame(frame);
 </script>
 
-<div id="mobileControls" aria-label="کنترل‌های لمسی بازی">
- <div id="ihWeaponTray" aria-label="انتخاب سریع سلاح">
- <button class="ih-weapon-slot selected" data-weapon-slot="0" aria-label="تفنگ تهاجمی"><svg viewBox="0 0 96 30"><path d="M3 10h34l5-5h12v5h37v6H57l-4 5H43l-4-5H27l-4 9h-6l3-9H3z" /></svg><b>RIFLE</b><small>1</small></button>
- <button class="ih-weapon-slot" data-weapon-slot="1" aria-label="شاتگان"><svg viewBox="0 0 96 30"><path d="M3 11h22l6-6h13v6h48v5H45v4H32l-4 8h-7l3-8H3z" /></svg><b>SHOTGUN</b><small>2</small></button>
- <button class="ih-weapon-slot" data-weapon-slot="2" aria-label="کلت"><svg viewBox="0 0 96 30"><path d="M28 6h42v9H54l-3 4H43l-4 9h-7l4-9h-8z" /></svg><b>PISTOL</b><small>3</small></button>
- <button class="ih-weapon-slot" data-weapon-slot="3" aria-label="اسنایپر"><svg viewBox="0 0 96 30"><path d="M3 11h38l5-4h13v4h34v5H60l-4 4H45l-4 8h-7l3-8H3zM31 3h26v5H31z" /></svg><b>SNIPER</b><small>4</small></button>
-</div>
+<div id="mobileControls" aria-label="کنترل‌های لمسی">
+ <div id="ihWeaponTray" aria-label="انتخاب سلاح">
+  <button class="ih-weapon-slot selected" data-weapon-slot="0"><svg viewBox="0 0 96 30"><path d="M3 10h34l5-5h12v5h37v6H57l-4 5H43l-4-5H27l-4 9h-6l3-9H3z"/></svg><b>RIFLE</b></button>
+  <button class="ih-weapon-slot" data-weapon-slot="1"><svg viewBox="0 0 96 30"><path d="M3 11h22l6-6h13v6h48v5H45v4H32l-7 8h-7l3-8H3z"/></svg><b>SHOTGUN</b></button>
+  <button class="ih-weapon-slot" data-weapon-slot="2"><svg viewBox="0 0 96 30"><path d="M28 6h42v9H54l-3 4H43l-4 9h-7l4-9h-8z"/></svg><b>PISTOL</b></button>
+  <button class="ih-weapon-slot" data-weapon-slot="3"><svg viewBox="0 0 96 30"><path d="M3 11h38l5-4h13v4h34v5H60l-4 4H45l-4 8h-7l3-8H3zM31 3h26v5H31z"/></svg><b>SNIPER</b></button>
+ </div>
  <div id="movePad"><div id="moveStick"></div></div>
- <button class="mBtn ih-action" id="fireBtn" aria-label="شلیک"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/><path d="M24 3v9M24 36v9M3 24h9M36 24h9"/></svg><span>شلیک</span></button>
- <button class="mBtn ih-action" id="adsBtn" aria-label="نشانه‌گیری"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="7"/><path d="M24 3v8M24 37v8M3 24h8M37 24h8"/></svg><span>نشانه</span></button>
- <button class="mBtn ih-action" id="reloadBtn" aria-label="تعویض خشاب"><svg viewBox="0 0 48 48"><path d="M14 8h20v7H14zM17 15v23h14V15M20 21h8M20 27h8"/></svg><span>خشاب</span></button>
- <button class="mBtn ih-action" id="jumpBtn" aria-label="پرش"><svg viewBox="0 0 48 48"><path d="M24 9l-7 9 6 5-6 10M23 23l10 5 5-7M15 39h21"/><circle cx="24" cy="5" r="3"/></svg><span>پرش</span></button>
- <button class="mBtn ih-action" id="sprintBtn" aria-label="دویدن"><svg viewBox="0 0 48 48"><circle cx="28" cy="7" r="3"/><path d="M25 13l-7 9 8 4 5-7 7 3M18 22l-7 8M26 26l-4 12M26 26l11 9"/></svg><span>دویدن</span></button>
- <button class="mBtn ih-action" id="crouchBtn" aria-label="خزیدن"><svg viewBox="0 0 48 48"><circle cx="15" cy="18" r="3"/><path d="M17 22l9 5 8-2 5 5M24 27l-7 8M26 27l8 9M9 39h31"/></svg><span>خزیدن</span></button>
- <button class="mBtn" id="weaponBtn">سلاح</button>
- <button class="mBtn" id="pauseBtn">Ⅱ</button>
+ <button class="mBtn" id="knifeBtn" aria-label="چاقو"><svg viewBox="0 0 48 48"><path d="M8 35L34 7l7 7-28 25-7-4zM8 35l-2 7 8-3"/></svg><span>چاقو</span></button>
+ <button class="mBtn" id="adsBtn" aria-label="نشانه"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="7"/><path d="M24 3v8M24 37v8M3 24h8M37 24h8"/></svg><span>نشانه</span></button>
+ <button class="mBtn" id="sprintBtn" aria-label="سنگر"><svg viewBox="0 0 48 48"><circle cx="15" cy="7" r="3"/><path d="M15 12l-5 10 8 5-4 13M18 27l9 4 5-7M29 12v28M35 12v28M25 17h15M25 24h15M25 31h15M25 38h15"/></svg><span>سنگر</span></button>
+ <button class="mBtn" id="crouchBtn" aria-label="خزیدن"><svg viewBox="0 0 48 48"><circle cx="15" cy="12" r="3"/><path d="M17 16l8 7 8-2 6 6M25 23l-8 9M25 23l9 12M8 39h32"/></svg><span>خزیدن</span></button>
+ <button class="mBtn" id="fireBtn" aria-label="شلیک"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/><path d="M24 3v9M24 36v9M3 24h9M36 24h9"/></svg></button>
 </div>
 <script>
-(()=>{
+(()=> {
  const root=document.getElementById('mobileControls'), pad=document.getElementById('movePad'), stick=document.getElementById('moveStick');
  const setKey=(code,on)=>{keys[code]=on};
  let joy=null, look=null, lastLook=null, fire=false;
  const updateJoy=e=>{
-  const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.66;
   let dx=e.clientX-cx,dy=e.clientY-cy;
-  const radius=Math.min(r.width,r.height)*.34,dist=Math.hypot(dx,dy);
+  const radius=Math.min(r.width*.40,r.height*.34),dist=Math.hypot(dx,dy);
   if(dist>radius){dx=dx/dist*radius;dy=dy/dist*radius}
   const nx=dx/radius,ny=dy/radius,dead=.16;
   stick.style.transform='translate('+dx+'px,'+dy+'px)';
@@ -7098,52 +7031,37 @@ requestAnimationFrame(frame);
   setKey('KeyA',nx < -dead);setKey('KeyD',nx > dead);
  };
  const clearJoy=()=>{joy=null;stick.style.transform='';['KeyW','KeyA','KeyS','KeyD'].forEach(k=>setKey(k,false))};
- pad.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(joy!==null)return;joy=e.pointerId;try{pad.setPointerCapture(joy)}catch(_){}updateJoy(e)},{passive:false});
+ pad.addEventListener('pointerdown',e=>{e.preventDefault();if(joy!==null)return;joy=e.pointerId;try{pad.setPointerCapture(joy)}catch(_){}updateJoy(e)},{passive:false});
  pad.addEventListener('pointermove',e=>{if(e.pointerId===joy){e.preventDefault();updateJoy(e)}},{passive:false});
  pad.addEventListener('pointerup',e=>{if(e.pointerId===joy)clearJoy()});
  pad.addEventListener('pointercancel',e=>{if(e.pointerId===joy)clearJoy()});
  pad.addEventListener('lostpointercapture',e=>{if(e.pointerId===joy)clearJoy()});
- // Touch-event fallback for older Android WebViews without Pointer Events.
- if(!window.PointerEvent){
-  let touchId=null;
-  pad.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];touchId=t.identifier;updateJoy({clientX:t.clientX,clientY:t.clientY})},{passive:false});
-  pad.addEventListener('touchmove',e=>{const t=[...e.changedTouches].find(x=>x.identifier===touchId);if(t){e.preventDefault();updateJoy({clientX:t.clientX,clientY:t.clientY})}},{passive:false});
-  const endTouch=e=>{if([...e.changedTouches].some(x=>x.identifier===touchId)){touchId=null;clearJoy()}};
-  pad.addEventListener('touchend',endTouch);pad.addEventListener('touchcancel',endTouch);
- }
  const hold=(id,code)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('active');setKey(code,true)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{b.classList.remove('active');setKey(code,false)}))};
- hold('jumpBtn','Space');hold('sprintBtn','ShiftLeft');hold('crouchBtn','ControlLeft');
- const jump=document.getElementById('jumpBtn');jump.addEventListener('pointerdown',()=>{player.spaceEdge=true});
+ hold('sprintBtn','ShiftLeft');hold('crouchBtn','ControlLeft');
  const fireBtn=document.getElementById('fireBtn');
  fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();fireBtn.setPointerCapture(e.pointerId);fire=true;player.triggerHeld=true;player.clickBuf=.12;fireBtn.classList.add('active')});
  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>fireBtn.addEventListener(t,()=>{fire=false;player.triggerHeld=false;player.triggerReleased=true;fireBtn.classList.remove('active')}));
- document.getElementById('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)startReload()});
+ document.getElementById('ihAmmoPanel').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)startReload()});
  document.getElementById('adsBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)toggleADS()});
- document.getElementById('weaponBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)switchWeapon((player.weapon+1)%WEAPONS.length)});
-  document.querySelectorAll('[data-weapon-slot]').forEach(el=>{el.addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)switchWeapon(Number(el.dataset.weaponSlot))})});
-  const loadoutToggle=document.getElementById('ihLoadoutToggle');
-  loadoutToggle.addEventListener('pointerdown',e=>{e.preventDefault();const tray=document.getElementById('ihWeaponTray');const open=tray.classList.toggle('ih-tray-open');loadoutToggle.classList.toggle('active',open)});
-  document.getElementById('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(!G.started||G.over)return;G.paused=!G.paused;G.running=!G.paused;UI.pause.classList.toggle('on',G.paused);syncIronHUD();if(G.paused)SFX.suspend();else SFX.resume()});
-  UI.pause.addEventListener('pointerdown',e=>{if(IS_TOUCH_DEVICE&&G.started&&!G.over){e.preventDefault();G.paused=false;G.running=true;UI.pause.classList.remove('on');SFX.resume()}});
- // Camera look belongs to the game surface, not the transparent controls layer.
- // The previous root.contains() guard accidentally rejected every drag on the 3D canvas.
+ document.getElementById('knifeBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)knifeAttack()});
+ document.getElementById('ihGrenade').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)throwTacticalGrenade()});
+ document.querySelectorAll('[data-weapon-slot]').forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(G.running){switchWeapon(Number(el.dataset.weaponSlot));document.getElementById('ihWeaponTray').classList.remove('ih-tray-open')}}));
+ document.getElementById('ihLoadoutToggle').addEventListener('pointerdown',e=>{e.preventDefault();document.getElementById('ihWeaponTray').classList.toggle('ih-tray-open')});
  document.addEventListener('pointerdown',e=>{
-   if(!IS_TOUCH_DEVICE || !G.running || root.contains(e.target)) return;
-   if(e.target.closest && e.target.closest('button,a,input,select')) return;
+   if(!IS_TOUCH_DEVICE||!G.running||root.contains(e.target))return;
+   if(e.target.closest&&e.target.closest('button,a,input,select'))return;
    look=e.pointerId;lastLook={x:e.clientX,y:e.clientY};
    try{e.target.setPointerCapture(e.pointerId)}catch(_){}
  },{passive:false});
  document.addEventListener('pointermove',e=>{
    if(look!==e.pointerId||!lastLook)return;
-   e.preventDefault();
-   const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;
-   mouseDX+=dx*2.15;mouseDY+=dy*2.15;
-   lastLook={x:e.clientX,y:e.clientY};
+   e.preventDefault();const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;
+   mouseDX+=dx*2.15;mouseDY+=dy*2.15;lastLook={x:e.clientX,y:e.clientY};
  },{passive:false});
  const endLook=e=>{if(look===e.pointerId){look=null;lastLook=null}};
  document.addEventListener('pointerup',endLook);document.addEventListener('pointercancel',endLook);
  const sync=()=>{root.style.display=(G.started&&!G.over)?'block':'none';requestAnimationFrame(sync)};sync();
- window.addEventListener('blur',()=>{clearJoy();['Space','ShiftLeft','ControlLeft'].forEach(k=>setKey(k,false));if(fire){fire=false;player.triggerHeld=false}});
+ window.addEventListener('blur',()=>{clearJoy();['ShiftLeft','ControlLeft'].forEach(k=>setKey(k,false));if(fire){fire=false;player.triggerHeld=false}});
 })();
 </script>
 </body>
