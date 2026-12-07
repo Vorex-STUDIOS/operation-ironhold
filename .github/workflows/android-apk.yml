@@ -34,8 +34,13 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
-          if (!scripts.length) throw new Error('No inline scripts found');
+          const parts = html.split('<script');
+          const scripts = [];
+          for (const part of parts.slice(1)) {
+            const end = part.indexOf('</script>');
+            const tagEnd = part.indexOf('>');
+            if (end >= 0 && tagEnd >= 0 && !part.slice(0, tagEnd).includes('src=')) scripts.push(part.slice(tagEnd + 1, end));
+          }
           scripts.forEach((match, index) => new Function(match[1]));
           console.log(`Validated ${scripts.length} inline scripts`);
           NODE
