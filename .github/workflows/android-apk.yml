@@ -176,7 +176,7 @@ jobs:
                   current=current.replace('</resources>','<string name="app_name">Vorex Studios: Ironhold</string></resources>')
               values.write_text(current)
           else:
-              values.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">Vorex Studios: Ironhold</string></resources>\\n')
+              values.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">Vorex Studios: Ironhold</string></resources>\n')
           manifest=Path('android/app/src/main/AndroidManifest.xml')
           import xml.etree.ElementTree as ET
           ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
