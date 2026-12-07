@@ -166,7 +166,7 @@
  sync();
  sens.addEventListener('input',()=>{settings.sensitivity=Number(sens.value);window.ihSensitivityMultiplier=settings.sensitivity;$('ihSensitivityValue').textContent=settings.sensitivity.toFixed(1)+'×';});
  quality.addEventListener('change',()=>{settings.quality=quality.value;applyQuality();});
- skin.addEventListener('change',()=>{settings.skin=skin.value;applyWeaponSkin();save();});
+ skin.addEventListener('change',()=>{settings.skin=skin.value;applyWeaponSkin();save();refreshSkinSwatches();});
  document.querySelectorAll('#ihSkinSwatches button').forEach(b=>b.addEventListener('click',()=>{skin.value=b.dataset.skin;skin.dispatchEvent(new Event('change'));refreshSkinSwatches();}));
  size.addEventListener('input',()=>{settings.touchScale=Number(size.value);applyScale();$('ihTouchScaleValue').textContent=Math.round(settings.touchScale*100)+'٪';});
  let fromPause=false;
