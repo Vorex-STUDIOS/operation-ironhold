@@ -206,3 +206,16 @@
  #ihSettingsPanel .ih-setactions{gap:6px}
  #ihSettingsPanel .ih-setactions button{min-height:34px;font-size:10px}
 }
+
+/* Additional map and armory polish */
+#ihStart #ihMapPicker .ih-map-cards{grid-template-columns:repeat(2,minmax(0,1fr));}
+#ihStart #ihMapPicker .ih-map-card{min-height:110px;transition:transform .16s,border-color .16s,background .16s;}
+#ihStart #ihMapPicker .ih-map-card:active{transform:scale(.985);}
+.ih-arsenal-skins{grid-template-columns:repeat(3,minmax(0,1fr));}
+.ih-arsenal-skin{min-height:56px;transition:transform .16s,border-color .16s;}
+.ih-arsenal-skin:active,.ih-weapon-card:active{transform:scale(.97);}
+@keyframes ihWeaponIdle{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-3px) rotate(-1deg)}}
+.ih-weapon-card.selected .ih-weapon-art svg{transform-origin:50% 50%;animation:ihWeaponIdle 2.4s ease-in-out infinite;}
+.ih-weapon-card.selected{border-color:#e8b34b;box-shadow:0 0 0 1px #e8b34b55,inset 0 0 22px #e8b34b12;}
+@media(max-width:700px){.ih-arsenal-skins{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(prefers-reduced-motion:reduce){.ih-weapon-card.selected .ih-weapon-art svg{animation:none;}}
