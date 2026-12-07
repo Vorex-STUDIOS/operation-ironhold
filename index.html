@@ -5275,6 +5275,7 @@ function killEnemy(e, head, dir){
         player.armor = Math.min(50, player.armor + 10);
         updateVitalsUI();
         pushComms('فرماندهی', 'موج ' + window.ihWave + ' آغاز شد');
+        syncIronHUD();
       }
     }
   } else if (G.kills>=10) endGame(true);
