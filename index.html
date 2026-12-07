@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="assets/game-hud/core.css">
+<link rel="stylesheet" href="assets/game-hud/modern.css">
+<link rel="stylesheet" href="assets/game-hud/layout.css">
 <title>VOREX STUDIOS — OPERATION IRONHOLD</title>
 <meta name="description" content="Vorex Studios mobile edition of Operation Ironhold: a tactical first-person shooter with landscape Android support and touch controls.">
 <meta name="author" content="Vorex Studios">
@@ -480,6 +483,49 @@
   <button class="btn" id="restartBtn">شروع دوباره</button>
 </div>
 
+
+<div id="ihStart" class="ih-overlay">
+ <section class="ih-menu">
+  <div class="ih-brand"><span class="ih-mark">V</span><div><b>VOREX STUDIOS</b><small>TACTICAL DIVISION / 07</small></div></div>
+  <div class="ih-kicker">CLASSIFIED OPERATION · IRONHOLD</div>
+  <h1>OPERATION<br><em>IRONHOLD</em></h1>
+  <p class="ih-desc">منطقه ۷ تحت کنترل نیروهای دشمن است. وارد محوطه شوید و تمام اهداف را پاک‌سازی کنید.</p>
+  <div class="ih-mission"><span>ماموریت <b>پاک‌سازی انبارها</b></span><span>اهداف <b>۱۰ دشمن</b></span><span>زمان <b>۰۳:۰۰</b></span></div>
+  <button id="ihDeploy" class="ih-btn ih-primary">ورود به عملیات <span>▶</span></button>
+  <div class="ih-footer">VOREX STUDIOS · MOBILE EDITION</div>
+ </section>
+</div>
+<div id="ihHud" data-skin="modern">
+ <div class="ih-topline"><div class="ih-brand-mini"><b>V</b> IRONHOLD <small>SECTOR 07</small></div><div class="ih-objective"><small>OBJECTIVE</small><b>پاک‌سازی منطقه</b></div><div class="ih-clock"><small>TIME LEFT</small><b id="ihTimer">03:00</b></div><button id="ihPause" class="ih-pause" aria-label="توقف">Ⅱ</button></div>
+ <div class="ih-compass"><span>W</span><i></i><b>N</b><i></i><span>E</span><i></i><span>S</span></div>
+ <div class="ih-vitals panel"><div class="ih-panel-head">وضعیت نیرو <small>VITALS</small></div><div class="vital" data-k="hp"><span class="v-ico">♥</span><span class="v-track"><span class="v-fill" id="ihHpFill" style="width:100%"></span><span class="v-num"><b id="ihHp">100</b> / 100</span></span></div><div class="vital" data-k="mp"><span class="v-ico">⬟</span><span class="v-track"><span class="v-fill" id="ihArmorFill" style="width:100%"></span><span class="v-num"><b id="ihArmor">50</b> / 50</span></span></div></div>
+ <div class="ih-kills"><small>HOSTILES ELIMINATED</small><b><span id="ihKills">0</span><i>/10</i></b></div>
+ <div class="ih-ammo panel"><small id="ihWeapon">M4 CARBINE</small><div class="ih-ammo-line"><b id="ihMag">30</b><span>/ <i id="ihReserve">210</i></span></div><small>AMMUNITION</small></div>
+ <div class="ih-feed" id="ihFeed"></div>
+</div>
+<div id="ihPauseScreen" class="ih-overlay ih-hidden"><section class="ih-menu ih-small"><div class="ih-kicker">OPERATION ON HOLD</div><h2>مکث عملیات</h2><p>ماموریت متوقف شده است.</p><button id="ihResume" class="ih-btn ih-primary">ادامه عملیات</button><button id="ihQuit" class="ih-btn">شروع دوباره</button></section></div>
+<div id="ihEnd" class="ih-overlay ih-hidden"><section class="ih-menu ih-small"><div class="ih-kicker">MISSION DEBRIEF</div><h2 id="ihEndTitle">گزارش عملیات</h2><p id="ihEndDesc">عملیات به پایان رسید.</p><div class="ih-mission"><span>اهداف حذف‌شده <b id="ihEndKills">0 / 10</b></span></div><button id="ihAgain" class="ih-btn ih-primary">تلاش دوباره</button></section></div>
+<style id="ironhold-ui-overrides">
+#startScreen,#endScreen,#pause{visibility:hidden!important;pointer-events:none!important;opacity:0!important}
+#hud #mapWrap,#hud #top,#hud #feed,#hud #comms,#hud #vitals,#hud #slots,#hud #ammo{visibility:hidden!important;opacity:0!important}
+#ihHud{position:absolute;inset:0;z-index:12;pointer-events:none;color:#f4f4f4;font-family:Arial,Tahoma,sans-serif;--accent:#f5a623}
+.ih-topline{position:absolute;top:12px;left:14px;right:14px;display:flex;align-items:center;gap:12px;min-height:44px;background:linear-gradient(90deg,rgba(10,12,15,.88),rgba(10,12,15,.5));border-left:3px solid #f5a623;padding:7px 12px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.ih-brand-mini{font-weight:900;letter-spacing:1px;font-size:12px}.ih-brand-mini>b{display:inline-grid;place-items:center;background:#f5a623;color:#17191c;width:24px;height:24px;margin-right:5px}.ih-brand-mini small,.ih-objective small,.ih-clock small{display:block;color:#aeb2b8;font-size:8px;letter-spacing:1.5px}
+.ih-objective{margin:auto;font-size:12px}.ih-clock{text-align:center}.ih-clock>b{font:700 19px monospace;color:#f5a623}.ih-pause{pointer-events:auto;background:#292d32;border:1px solid #72777e;color:white;font-size:19px;width:38px;height:34px}
+.ih-compass{position:absolute;top:68px;left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;background:rgba(8,10,12,.58);padding:4px 14px;font:12px monospace;color:#c9cdd2}.ih-compass b{color:#f5a623}.ih-compass i{height:8px;border-left:1px solid #777}
+.ih-vitals{position:absolute;bottom:18px;left:18px;width:min(230px,32vw);padding:10px 12px;background:rgba(13,16,19,.88)!important;border:1px solid #62666c!important;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%)}
+.ih-panel-head{font-size:11px;font-weight:bold;letter-spacing:1px;margin-bottom:8px}.ih-panel-head small{float:right;color:#9da3aa;font:9px monospace}
+.ih-vitals .vital{height:20px;margin:6px 0}.ih-vitals .v-ico{font-size:13px;color:white}.ih-vitals .v-track{height:14px;background:#17191d!important}.ih-vitals [data-k=hp] .v-fill{background:#d8332f!important}.ih-vitals [data-k=mp] .v-fill{background:#c28a2e!important}.ih-vitals .v-num{font:10px monospace}
+.ih-kills{position:absolute;right:20px;top:78px;text-align:right;background:rgba(10,12,15,.7);padding:7px 12px;border-right:2px solid #f5a623}.ih-kills small,.ih-ammo>small{display:block;font:8px monospace;letter-spacing:1px;color:#aeb2b8}.ih-kills>b{font:700 24px monospace}.ih-kills i{font-size:13px;color:#aeb2b8;font-style:normal}
+.ih-ammo{position:absolute;right:18px;bottom:18px;min-width:155px;padding:10px 14px;background:rgba(13,16,19,.9)!important;border:1px solid #62666c!important;text-align:right}.ih-ammo-line{display:flex;justify-content:flex-end;align-items:baseline;gap:7px}.ih-ammo-line>b{font:700 34px monospace;color:#f5a623}.ih-ammo-line>span{font:14px monospace;color:#ddd}.ih-ammo-line i{font-style:normal}
+.ih-feed{position:absolute;right:18px;top:130px;text-align:right}.ih-feed .kf{background:rgba(10,12,15,.72);padding:4px 8px;margin:3px;font-size:10px}
+.ih-overlay{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,rgba(38,43,48,.84),rgba(3,5,7,.97));padding:16px;color:#f3f4f5;font-family:Arial,Tahoma,sans-serif}.ih-hidden{display:none!important}
+.ih-menu{width:min(540px,92vw);padding:clamp(18px,4vw,36px);background:linear-gradient(145deg,#292d32,#15181c 68%);border:1px solid #666b71;border-top:3px solid #f5a623;box-shadow:0 18px 70px #000b;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
+.ih-brand{display:flex;align-items:center;gap:10px;margin-bottom:24px}.ih-mark{display:grid;place-items:center;width:42px;height:42px;background:#f5a623;color:#151719;font-weight:900;font-size:25px;clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%)}.ih-brand b{display:block;letter-spacing:2px;font-size:13px}.ih-brand small{color:#9da3aa;font:9px monospace;letter-spacing:2px}
+.ih-kicker{font:10px monospace;letter-spacing:2px;color:#f5a623}.ih-menu h1{font-size:clamp(30px,6vw,48px);line-height:.98;letter-spacing:2px;margin:12px 0}.ih-menu h1 em{color:#f5a623;font-style:normal}.ih-menu h2{font-size:clamp(25px,5vw,36px);margin:12px 0}.ih-desc,.ih-menu p{font-size:13px;line-height:1.9;color:#c4c8cc}.ih-mission{display:flex;gap:12px;justify-content:space-between;border-block:1px solid #484d53;padding:12px 0;margin:18px 0;font-size:10px;color:#9da3aa}.ih-mission span{display:grid;gap:5px}.ih-mission b{color:#f2f3f4;font-size:12px}.ih-btn{pointer-events:auto;width:100%;margin-top:9px;min-height:44px;background:#30343a;border:1px solid #747a82;color:white;font-weight:700;letter-spacing:1px}.ih-primary{background:linear-gradient(#f6b63d,#d78b18);border-color:#ffcf77;color:#17191c}.ih-primary span{float:right;margin-right:14px}.ih-footer{margin-top:22px;text-align:center;font:9px monospace;letter-spacing:2px;color:#777e86}.ih-small{max-width:400px;text-align:center}.ih-small .ih-btn{margin-top:14px}
+@media(max-height:430px){.ih-topline{top:5px;left:7px;right:7px;min-height:36px;padding:4px 8px}.ih-compass{top:48px}.ih-vitals,.ih-ammo{bottom:8px}.ih-kills{top:57px}.ih-vitals{left:8px}.ih-ammo{right:8px}.ih-menu{padding:14px 22px}.ih-brand{margin-bottom:10px}.ih-menu h1{font-size:30px;margin:7px 0}.ih-mission{margin:8px 0;padding:7px 0}.ih-footer{margin-top:8px}}
+@media(max-width:600px){.ih-objective{display:none}.ih-vitals{width:34vw;min-width:120px}.ih-ammo{min-width:125px}.ih-kills{right:8px}.ih-compass{top:56px}}
+</style>
 <div id="boot">LOADING ORDNANCE…</div>
 <div id="err"></div>
 
@@ -4564,6 +4610,7 @@ function updateVitalsUI(){
   UI.hpFill.style.transform = `scaleX(${clamp(player.hp/100,0,1)})`;
   UI.apFill.style.transform = `scaleX(${clamp(player.armor/50,0,1)})`;
   UI.hpFill.classList.toggle('low', player.hp<=30);
+  syncIronHUD();
 }
 function updateAmmoUI(){
   const w = WEAPONS[player.weapon];
@@ -4580,7 +4627,24 @@ function updateAmmoUI(){
                             : (need && player.reloadT<=0 ? 'برای تعویض خشاب لمس کنید' : '');
   UI.reloadHint.classList.toggle('blink', w.mag===0 && w.res>0);
   UI.slots.forEach((s,i)=>s.classList.toggle('act', i===player.weapon));
+  syncIronHUD();
 }
+
+function syncIronHUD(){
+ const $ih=id=>document.getElementById(id);
+ if(!$ih('ihHud'))return;
+ $ih('ihHp').textContent=String(Math.max(0,Math.round(player.hp)));
+ $ih('ihArmor').textContent=String(Math.max(0,Math.round(player.armor)));
+ $ih('ihHpFill').style.width=clamp(player.hp,0,100)+'%';
+ $ih('ihArmorFill').style.width=clamp(player.armor/50*100,0,100)+'%';
+ const w=WEAPONS[player.weapon];
+ $ih('ihMag').textContent=w.mag;$ih('ihReserve').textContent=w.res;$ih('ihWeapon').textContent=w.name;
+ $ih('ihKills').textContent=String(G.kills);
+ $ih('ihTimer').textContent=$('timer').textContent;
+ $ih('ihHud').style.display=G.started?'block':'none';
+ $ih('ihPauseScreen').classList.toggle('ih-hidden',!G.paused);
+}
+
 function showHitmark(kill){
   UI.hitmark.classList.remove('show','kill');
   void UI.hitmark.offsetWidth;
@@ -4915,6 +4979,11 @@ function requestLock(){
   }, 350);
 }
 UI.startScreen.addEventListener('click', ()=>{ SFX.init(); startGame(); });
+document.getElementById('ihDeploy').addEventListener('click',()=>{SFX.init();document.getElementById('ihStart').classList.add('ih-hidden');startGame();});
+document.getElementById('ihPause').addEventListener('click',()=>{if(!G.started||G.over)return;G.paused=!G.paused;G.running=!G.paused;UI.pause.classList.toggle('on',G.paused);syncIronHUD();if(G.paused)SFX.suspend();else SFX.resume();});
+document.getElementById('ihResume').addEventListener('click',()=>{if(!G.started||G.over)return;G.paused=false;G.running=true;UI.pause.classList.remove('on');syncIronHUD();SFX.resume();});
+document.getElementById('ihQuit').addEventListener('click',()=>restart());
+document.getElementById('ihAgain').addEventListener('click',()=>restart());
 UI.pause.addEventListener('click', ()=>{ SFX.init(); requestLock(); });
 $('restartBtn').addEventListener('click', e=>{ e.stopPropagation(); restart(); });
 
@@ -5163,6 +5232,7 @@ function killEnemy(e, head, dir){
                  e.obj.position.distanceTo(camera.position));
   G.killFlash = 1;
   UI.killCount.textContent = G.kills;
+  syncIronHUD();
   UI.edgeGlow.style.opacity = '0.9';
   setTimeout(()=>UI.edgeGlow.style.opacity='0', 130);
   /* a man going down is louder than the shot that did it, and the squad's
@@ -6441,11 +6511,15 @@ function resetWorldState(){
   updateVitalsUI(); updateAmmoUI();
 }
 function startGame(){
+  document.getElementById('ihStart').classList.add('ih-hidden');
+  document.getElementById('ihEnd').classList.add('ih-hidden');
+  document.getElementById('ihPauseScreen').classList.add('ih-hidden');
   resetWorldState();
   UI.startScreen.classList.add('hide');
   UI.endScreen.classList.add('hide');
   UI.hud.classList.add('on');
   G.started=true; G.running=true; G.over=false;
+  syncIronHUD();
   if (IS_TOUCH_DEVICE){ G.paused=false; UI.pause.classList.remove('on'); } else { requestLock(); }
 }
 function restart(){
@@ -6461,6 +6535,11 @@ function endGame(win){
   UI.cross.classList.remove('hidden'); vmRoot.visible=true;
   UI.hud.classList.remove('on');
   UI.pause.classList.remove('on');
+  document.getElementById('ihEnd').classList.remove('ih-hidden');
+  document.getElementById('ihEndTitle').textContent=win?'عملیات موفق':'شکست عملیات';
+  document.getElementById('ihEndDesc').textContent=win?'تمام اهداف منطقه پاک‌سازی شدند.':'ماموریت به پایان رسید. دوباره تلاش کنید.';
+  document.getElementById('ihEndKills').textContent=G.kills+' / 10';
+  document.getElementById('ihPauseScreen').classList.add('ih-hidden');
   /* enemies stop ticking here, so their nameplates have to be cleared by hand
      or they float over the debrief */
   for (const e of enemies) e.tag.sprite.visible = false;
@@ -6584,6 +6663,7 @@ function frame(now){
       const t = Math.max(0,G.time);
       UI.timer.textContent = Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
       UI.timer.classList.toggle('warn', t<30);
+      syncIronHUD();
     }
   }
   mapAccum += dt;
@@ -6684,7 +6764,7 @@ requestAnimationFrame(frame);
  document.getElementById('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)startReload()});
  document.getElementById('adsBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)toggleADS()});
  document.getElementById('weaponBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.running)switchWeapon((player.weapon+1)%WEAPONS.length)});
-  document.getElementById('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(!G.started||G.over)return;G.paused=!G.paused;G.running=!G.paused;UI.pause.classList.toggle('on',G.paused);if(G.paused)SFX.suspend();else SFX.resume()});
+  document.getElementById('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(!G.started||G.over)return;G.paused=!G.paused;G.running=!G.paused;UI.pause.classList.toggle('on',G.paused);syncIronHUD();if(G.paused)SFX.suspend();else SFX.resume()});
   UI.pause.addEventListener('pointerdown',e=>{if(IS_TOUCH_DEVICE&&G.started&&!G.over){e.preventDefault();G.paused=false;G.running=true;UI.pause.classList.remove('on');SFX.resume()}});
  // Camera look belongs to the game surface, not the transparent controls layer.
  // The previous root.contains() guard accidentally rejected every drag on the 3D canvas.
