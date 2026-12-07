@@ -4295,7 +4295,7 @@ function collapseRig(root){
 function buildEnemyModel(variant){
   const model = new THREE.Group();
   const body  = new THREE.Group(); model.add(body);
-  const clothMat = clothMat.clone();
+  const clothMat = E_MAT.cloth.clone();
   const tile = 1 + ((variant||0) % 7); // skip SAS cell; use Terrorist 1–7
   const atlasMap = TEX_SOLDIER_ATLAS.clone();
   atlasMap.wrapS = atlasMap.wrapT = THREE.RepeatWrapping;
