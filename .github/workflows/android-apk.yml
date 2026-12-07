@@ -50,6 +50,9 @@ jobs:
           console.log(`Extracted ${scripts.length} inline scripts for node --check`);
           NODE
           for script in /tmp/inline-*.js; do node --check "$script"; done
+          node --check assets/game-hud/mobile-settings.js
+          test -s assets/game-hud/mobile-settings.css
+          grep -q 'assets/game-hud/mobile-settings.js' index.html
       - name: Install dependencies
         run: npm install
       - name: Create Android project
