@@ -35,6 +35,7 @@
      else if(hex===0x685c47)tint=p.tan;
      else if(hex===0x585855)tint=p.metal;
      if(tint===null)return mat;
+     if(base!==mat&&mat.dispose)mat.dispose();
      const clone=base.clone();clone.userData.ihSkinBase=base;clone.color.setHex(tint);return clone;
     };
     obj.material=Array.isArray(obj.material)?obj.material.map(recolor):recolor(obj.material);
