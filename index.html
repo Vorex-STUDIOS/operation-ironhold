@@ -6620,7 +6620,8 @@ requestAnimationFrame(frame);
   pad.addEventListener('touchend',endTouch);pad.addEventListener('touchcancel',endTouch);
  }
  const hold=(id,code)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('active');setKey(code,true)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{b.classList.remove('active');setKey(code,false)}))};
- hold('jumpBtn','Space');hold('sprintBtn','ShiftLeft');hold('crouchBtn','ControlLeft');\n const jump=document.getElementById('jumpBtn');jump.addEventListener('pointerdown',()=>{player.spaceEdge=true});
+ hold('jumpBtn','Space');hold('sprintBtn','ShiftLeft');hold('crouchBtn','ControlLeft');
+ const jump=document.getElementById('jumpBtn');jump.addEventListener('pointerdown',()=>{player.spaceEdge=true});
  const fireBtn=document.getElementById('fireBtn');
  fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();fireBtn.setPointerCapture(e.pointerId);fire=true;player.triggerHeld=true;player.clickBuf=.12;fireBtn.classList.add('active')});
  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>fireBtn.addEventListener(t,()=>{fire=false;player.triggerHeld=false;player.triggerReleased=true;fireBtn.classList.remove('active')}));
