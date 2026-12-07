@@ -13,6 +13,8 @@ on:
       - 'package-lock.json'
       - 'capacitor.config.json'
       - '.github/workflows/android-apk.yml'
+  pull_request:
+    branches: [mobile-port]
 concurrency:
   group: android-apk-v2-${{ github.ref }}
   cancel-in-progress: true
