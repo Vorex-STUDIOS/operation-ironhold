@@ -41,9 +41,10 @@ jobs:
             const tagEnd = part.indexOf('>');
             if (end >= 0 && tagEnd >= 0 && !part.slice(0, tagEnd).includes('src=')) scripts.push(part.slice(tagEnd + 1, end));
           }
-          scripts.forEach((script, index) => { try { new Function(script); } catch (error) { console.error(`Inline script ${index + 1} failed syntax validation:`, error.message); throw error; } });
-          console.log(`Validated ${scripts.length} inline scripts`);
+          scripts.forEach((script, index) => fs.writeFileSync(`/tmp/inline-${index + 1}.js`, script));
+          console.log(`Extracted ${scripts.length} inline scripts for node --check`);
           NODE
+          for script in /tmp/inline-*.js; do node --check "$script"; done
       - name: Install dependencies
         run: npm install
       - name: Create Android project
