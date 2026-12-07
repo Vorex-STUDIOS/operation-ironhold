@@ -1,0 +1,271 @@
+name: Ironhold Android APK Build (Fresh)
+on:
+  workflow_dispatch:
+  push:
+    branches: [mobile-port]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'map-packs/**'
+      - 'screenshots/**'
+      - 'www/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-apk.yml'
+      - 'BUILD_VALIDATION.md'
+  pull_request:
+    branches: [mobile-port]
+concurrency:
+  group: ironhold-android-fresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Verify offline runtime assets
+        run: |
+          test -s vendor/three.min.js
+          grep -q 'src="vendor/three.min.js"' index.html
+          ! grep -q 'cdnjs.cloudflare.com/ajax/libs/three.js' index.html
+          python3 -m json.tool map-packs/desert-outpost.json >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re
+          pack = Path("map-packs/desert-outpost.json").read_bytes()
+          actual = hashlib.sha1(b"blob " + str(len(pack)).encode() + b"\0" + pack).hexdigest()
+          source = Path("assets/game-hud/mobile-settings.js").read_text()
+          match = re.search(r"DESERT_PACK_GIT_SHA='([0-9a-f]{40})'", source)
+          if not match or match.group(1) != actual:
+              raise SystemExit("Desert map pack integrity hash does not match the app")
+          PY
+      - name: Validate embedded JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const parts = html.split('<script');
+          const scripts = [];
+          for (const part of parts.slice(1)) {
+            const end = part.indexOf('</script>');
+            const tagEnd = part.indexOf('>');
+            if (end >= 0 && tagEnd >= 0 && !part.slice(0, tagEnd).includes('src=')) scripts.push(part.slice(tagEnd + 1, end));
+          }
+          scripts.forEach((script, index) => fs.writeFileSync(`/tmp/inline-${index + 1}.js`, script));
+          console.log(`Extracted ${scripts.length} inline scripts for node --check`);
+          NODE
+          for script in /tmp/inline-*.js; do node --check "$script"; done
+          node --check assets/game-hud/mobile-settings.js
+          test -s assets/game-hud/mobile-settings.css
+          grep -q 'assets/game-hud/mobile-settings.js' index.html
+      - name: Install dependencies
+        run: npm install
+      - name: Create Android project
+        run: npx cap add android
+      - name: Prepare branded web assets
+        run: |
+          cp index.html www/index.html
+          mkdir -p www/screenshots
+          cp -r assets www/assets
+          mkdir -p www/vendor
+          cp -r vendor/three.min.js www/vendor/three.min.js
+          cp screenshots/gameplay.jpg www/screenshots/gameplay.jpg
+          test ! -e www/map-packs
+      - name: Configure landscape immersive Android activity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          activity = root.find(".//activity")
+          if activity is None:
+              raise SystemExit("Capacitor launcher activity missing from AndroidManifest.xml")
+          activity.set(android + "screenOrientation", "landscape")
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("Android application node missing")
+          app.set(android + "hardwareAccelerated", "true")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          java = next(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          source = java.read_text()
+          if "hideSystemBars()" not in source:
+              source = source.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;")
+              source = source.rstrip()
+              source = source[:-1] + '''
+              @Override
+              public void onCreate(android.os.Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  hideSystemBars();
+              }
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) hideSystemBars();
+              }
+              private void hideSystemBars() {
+                  getWindow().getDecorView().setSystemUiVisibility(5894);
+              }
+              }
+              '''
+              java.write_text(source)
+          PY
+      - name: Brand Android app and generate launcher icons
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import math, struct, zlib, re
+          gradle = Path('android/app/build.gradle')
+          gradle_source = gradle.read_text()
+          gradle_source = re.sub(r'versionCode\s+\d+', 'versionCode 1', gradle_source)
+          gradle_source = re.sub(r'versionName\s+"[^"]+"', 'versionName "0.1.0"', gradle_source)
+          gradle.write_text(gradle_source)
+          def png(path, size):
+              rows=[]
+              for y in range(size):
+                  row=bytearray([0])
+                  for x in range(size):
+                      nx=(x-size/2)/(size/2); ny=(y-size/2)/(size/2)
+                      r,g,b=(8,12,18)
+                      if nx*nx+ny*ny < .88:
+                          r,g,b=(13,20,29)
+                      # amber outer frame
+                      d=math.hypot(nx,ny)
+                      if .77 < d < .805:
+                          r,g,b=(255,179,64)
+                      # geometric V mark
+                      ax=abs(nx)
+                      in_left = (-.48 < ny < .46 and ax < (.10 + (ny+.48)*.50))
+                      in_right = (-.48 < ny < .46 and ax < (.10 + (ny+.48)*.50))
+                      # two diagonal amber strokes forming a strong V
+                      def segment(px,py,x1,y1,x2,y2,w):
+                          vx=x2-x1; vy=y2-y1
+                          t=max(0,min(1,((px-x1)*vx+(py-y1)*vy)/(vx*vx+vy*vy)))
+                          return math.hypot(px-(x1+t*vx),py-(y1+t*vy)) < w
+                      if segment(nx,ny,-.40,-.42,0,.42,.095) or segment(nx,ny,.40,-.42,0,.42,.095):
+                          r,g,b=(255,179,64)
+                      row.extend((r,g,b,255))
+                  rows.append(bytes(row))
+              raw=b''.join(rows)
+              def chunk(tag,data):
+                  return struct.pack('!I',len(data))+tag+data+struct.pack('!I',zlib.crc32(tag+data)&0xffffffff)
+              data=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!2I5B',size,size,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b'')
+              Path(path).parent.mkdir(parents=True,exist_ok=True)
+              Path(path).write_bytes(data)
+          for density,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
+              png(f'android/app/src/main/res/mipmap-{density}/ic_launcher.png',size)
+              png(f'android/app/src/main/res/mipmap-{density}/ic_launcher_round.png',size)
+          values=Path('android/app/src/main/res/values/strings.xml')
+          values.parent.mkdir(parents=True,exist_ok=True)
+          if values.exists():
+              import re
+              current=values.read_text()
+              if re.search(r'<string name="app_name">.*?</string>',current,re.S):
+                  current=re.sub(r'<string name="app_name">.*?</string>','<string name="app_name">Vorex Studios: Ironhold</string>',current,flags=re.S)
+              else:
+                  current=current.replace('</resources>','<string name="app_name">Vorex Studios: Ironhold</string></resources>')
+              values.write_text(current)
+          else:
+              values.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">Vorex Studios: Ironhold</string></resources>\n')
+          manifest=Path('android/app/src/main/AndroidManifest.xml')
+          import xml.etree.ElementTree as ET
+          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+          tree=ET.parse(manifest)
+          root=tree.getroot()
+          android='{http://schemas.android.com/apk/res/android}'
+          app=root.find('application')
+          app.set(android+'label','@string/app_name')
+          app.set(android+'icon','@mipmap/ic_launcher')
+          app.set(android+'roundIcon','@mipmap/ic_launcher_round')
+          tree.write(manifest,encoding='utf-8',xml_declaration=True)
+          PY
+      - name: Sync web app
+        run: npx cap sync android
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: operation-ironhold-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Configure release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-key.p12
+          test -s android/app/release-key.p12
+          if ! keytool -list -keystore android/app/release-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "Keystore password check failed: ANDROID_KEYSTORE_PASSWORD does not unlock this PKCS12 file."
+            exit 1
+          fi
+          if ! keytool -list -keystore android/app/release-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "Keystore alias check failed: ANDROID_KEY_ALIAS was not found in the decoded file."
+            exit 1
+          fi
+          chmod 600 android/app/release-key.p12
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle")
+          source = gradle.read_text()
+          signing = """
+          android {
+              signingConfigs {
+                  ironholdRelease {
+                      storeFile file("release-key.p12")
+                      storeType "PKCS12"
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.ironholdRelease
+                  }
+              }
+          }
+          """
+          gradle.write_text(source + "\\n" + signing)
+          PY
+      - name: Build signed release APK
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          cd android
+          ./gradlew assembleRelease
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: operation-ironhold-signed-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
