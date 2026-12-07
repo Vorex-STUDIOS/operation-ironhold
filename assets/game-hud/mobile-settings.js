@@ -15,6 +15,37 @@
   try{const cap=(typeof IS_MOBILE_RENDER!=='undefined'&&IS_MOBILE_RENDER)?1:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio||1,cap)*p.ratio);renderer.shadowMap.enabled=p.shadows&&!(typeof IS_MOBILE_RENDER!=='undefined'&&IS_MOBILE_RENDER);renderer.shadowMap.needsUpdate=true;dispatchEvent(new Event('resize'));}catch(e){console.warn('[Ironhold] graphics preset:',e);}
  }
  const movable='#movePad,#knifeBtn,#adsBtn,#sprintBtn,#crouchBtn,#fireBtn,#ihGrenade,#ihAmmoPanel,#ihTopActions,#ihWeaponTray';
+ const skinTextureCache={};
+ function makeSkinTexture(baseMap,skin,role){
+  const key=skin+':'+role;if(skinTextureCache[key])return skinTextureCache[key];
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  if(baseMap&&baseMap.image){try{ctx.drawImage(baseMap.image,0,0,256,256);}catch(_){ctx.fillStyle='#b8b8b8';ctx.fillRect(0,0,256,256);}}
+  else{ctx.fillStyle='#b8b8b8';ctx.fillRect(0,0,256,256);}
+  const sets={
+   desert:['#9c895f','#66563d','#c1aa78'],woodland:['#53654a','#293d2d','#8a8052'],
+   arctic:['#b8c5c8','#6c7d83','#e0e5e3'],crimson:['#743a3e','#332a2c','#a16b68'],
+   urban:['#626a70','#30383e','#a2a7a9'],tiger:['#b7832e','#332a1d','#e1c16d'],
+   gold:['#c39b42','#795a24','#ead18a'],carbon:['#24282c','#111519','#515960']
+  };
+  const colors=sets[skin];
+  if(colors){
+   ctx.save();ctx.globalAlpha=skin==='gold'?.34:.58;ctx.globalCompositeOperation='multiply';
+   if(skin==='tiger'){
+    ctx.translate(-90,0);ctx.rotate(-.48);
+    for(let i=-8;i<22;i++){ctx.fillStyle=colors[i%3];ctx.fillRect(i*28,0,10+(i%3)*5,380);}
+   }else if(skin==='carbon'){
+    ctx.fillStyle=colors[0];for(let y=0;y<256;y+=12)for(let x=0;x<256;x+=12){ctx.fillStyle=((x+y)/12)%2?colors[1]:colors[2];ctx.fillRect(x,y,10,10);}
+   }else if(skin==='urban'||skin==='arctic'){
+    for(let i=0;i<130;i++){ctx.fillStyle=colors[i%3];ctx.fillRect(Math.floor(Math.random()*32)*8,Math.floor(Math.random()*32)*8,8,8);}
+   }else{
+    for(let i=0;i<58;i++){ctx.fillStyle=colors[i%3];const x=Math.random()*256,y=Math.random()*256,r=8+Math.random()*22;ctx.beginPath();ctx.ellipse(x,y,r,r*(.35+Math.random()*.55),Math.random()*3,0,Math.PI*2);ctx.fill();}
+   }
+   ctx.restore();
+  }
+  const tex=new THREE.CanvasTexture(canvas);tex.encoding=THREE.sRGBEncoding;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
+  skinTextureCache[key]=tex;return tex;
+ }
  function applyWeaponSkin(){
   const palettes={
    factory:{poly:0x444340,tan:0x685c47,metal:0x585855},
@@ -37,7 +68,7 @@
      const tint=base===POLYMER?p.poly:base===POLYTAN?p.tan:base===GUNMETAL?p.metal:null;
      if(tint===null)return mat;
      if(mat!==base&&mat.dispose)mat.dispose();
-     const clone=base.clone();clone.userData.ihSkinBase=base;clone.color.setHex(tint);return clone;
+     const clone=base.clone();clone.userData.ihSkinBase=base;clone.color.setHex(tint);if(settings.skin!=='factory')clone.map=makeSkinTexture(base.map,settings.skin,base===POLYMER?'poly':base===POLYTAN?'tan':'metal');return clone;
     };
     obj.material=Array.isArray(obj.material)?obj.material.map(recolor):recolor(obj.material);
    }));
