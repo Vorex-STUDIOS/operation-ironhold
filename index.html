@@ -4652,6 +4652,7 @@ function syncIronHUD(){
  if(el('ihReserve'))el('ihReserve').textContent=w.res;
  if(el('ihWeapon'))el('ihWeapon').textContent=w.id==='rifle'?'Rifle':w.id==='shotgun'?'Shotgun':w.id==='sniper'?'Sniper':'Pistol';
  if(el('ihGrenadeCount'))el('ihGrenadeCount').textContent=String(G.grenades??3).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+ if(el('ihScore'))el('ihScore').textContent=window.ihGameMode==='survival'?'موج '+String(window.ihWave||1).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]):String(G.kills).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
  document.querySelectorAll('[data-weapon-slot]').forEach((slot,i)=>slot.classList.toggle('selected',i===player.weapon));
  if(el('ihHud'))el('ihHud').style.display=G.started?'block':'none';
  if(el('ihPauseScreen'))el('ihPauseScreen').classList.toggle('ih-hidden',!G.paused);
