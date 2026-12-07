@@ -11,6 +11,7 @@
  try{const originalUpdatePlayer=updatePlayer;updatePlayer=function(dt){mouseDX*=window.ihSensitivityMultiplier||1;mouseDY*=window.ihSensitivityMultiplier||1;return originalUpdatePlayer(dt);};}catch(e){console.warn('[Ironhold] sensitivity hook:',e);}
  function applyQuality(){
   const p={performance:{ratio:.72,shadows:false},balanced:{ratio:.88,shadows:false},quality:{ratio:1,shadows:true}}[settings.quality]||{ratio:.88,shadows:false};
+  p.shadows=p.shadows&&settings.effects!=='off';
   try{const cap=(typeof IS_MOBILE_RENDER!=='undefined'&&IS_MOBILE_RENDER)?1:1.5;renderer.setPixelRatio(Math.min(devicePixelRatio||1,cap)*p.ratio);renderer.shadowMap.enabled=p.shadows&&!(typeof IS_MOBILE_RENDER!=='undefined'&&IS_MOBILE_RENDER);renderer.shadowMap.needsUpdate=true;dispatchEvent(new Event('resize'));}catch(e){console.warn('[Ironhold] graphics preset:',e);}
  }
  const movable='#movePad,#knifeBtn,#adsBtn,#sprintBtn,#crouchBtn,#fireBtn,#ihGrenade,#ihAmmoPanel,#ihTopActions,#ihWeaponTray';
@@ -161,6 +162,45 @@
  '<div class="ih-setrow"><label for="ihWeaponSkin">ظاهر اسلحه‌ها<small>طرح رنگی مدل‌های فعلی سلاح</small></label><select id="ihWeaponSkin"><option value="factory">کارخانه‌ای · استاندارد</option><option value="desert">بیابانی · شنی</option><option value="woodland">جنگلی · سبز</option><option value="arctic">قطبی · روشن</option><option value="crimson">قرمز · تاکتیکی</option></select><div id="ihSkinSwatches"><button type="button" data-skin="factory" aria-label="کارخانه‌ای"><span style="background:linear-gradient(135deg,#444340,#77736b)"></span></button><button type="button" data-skin="desert" aria-label="بیابانی"><span style="background:linear-gradient(135deg,#9a845c,#c2a06a)"></span></button><button type="button" data-skin="woodland" aria-label="جنگلی"><span style="background:linear-gradient(135deg,#354638,#566044)"></span></button><button type="button" data-skin="arctic" aria-label="قطبی"><span style="background:linear-gradient(135deg,#c4c8ca,#8c999d)"></span></button><button type="button" data-skin="crimson" aria-label="قرمز"><span style="background:linear-gradient(135deg,#642c30,#4c3434)"></span></button></div></div><div class="ih-setrow"><label for="ihTouchScale">اندازه دکمه‌های لمسی</label><output id="ihTouchScaleValue"></output><input id="ihTouchScale" type="range" min="0.75" max="1.35" step="0.05"></div>'+
  '<div class="ih-setactions"><button id="ihEditLayout" type="button">تغییر جای دکمه‌ها</button><button id="ihResetSettings" type="button">بازنشانی</button><button id="ihSaveSettings" class="primary" type="button">ذخیره تنظیمات</button><button id="ihCloseSettings" type="button">بازگشت</button></div></section>';
  document.body.appendChild(overlay);
+ // Organize settings into clear, touch-friendly categories.
+ const settingsPanel=$('ihSettingsPanel');
+ const settingsTabs=document.createElement('nav');settingsTabs.id='ihSettingsTabs';settingsTabs.setAttribute('aria-label','دسته‌بندی تنظیمات');
+ const settingsSections=document.createElement('div');settingsSections.id='ihSettingsSections';
+ const sectionDefs=[
+  ['graphics','گرافیک','▧'],['effects','جلوه‌ها','✦'],['display','نمایش','▣'],
+  ['controls','کنترل','⌖'],['sound','صدا','♫'],['help','راهنما','؟']
+ ];
+ const sectionNodes={};
+ sectionDefs.forEach(([id,label,icon],index)=>{
+  const button=document.createElement('button');button.type='button';button.className='ih-settings-tab'+(index===0?' active':'');button.dataset.tab=id;button.innerHTML='<span>'+icon+'</span>'+label;settingsTabs.appendChild(button);
+  const section=document.createElement('div');section.className='ih-settings-section'+(index===0?' active':'');section.dataset.section=id;sectionNodes[id]=section;settingsSections.appendChild(section);
+  button.addEventListener('click',()=>{settingsTabs.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));Object.entries(sectionNodes).forEach(([key,node])=>node.classList.toggle('active',key===id));});
+ });
+ const row=id=>{const el=$(id);return el?el.closest('.ih-setrow'):null;};
+ sectionNodes.graphics.appendChild(row('ihQuality'));
+ sectionNodes.effects.appendChild(row('ihWeaponSkin'));
+ sectionNodes.controls.appendChild(row('ihSensitivity'));sectionNodes.controls.appendChild(row('ihTouchScale'));
+ const displayRow=document.createElement('div');displayRow.className='ih-setrow';displayRow.innerHTML='<label for="ihBrightness">روشنایی تصویر<small>روشنایی نمای بازی</small></label><output id="ihBrightnessValue">۱۰۰٪</output><input id="ihBrightness" type="range" min="0.75" max="1.25" step="0.05" value="'+(settings.brightness||1)+'">';sectionNodes.display.appendChild(displayRow);
+ const effectRow=document.createElement('div');effectRow.className='ih-setrow';effectRow.innerHTML='<label for="ihEffects">سطح جلوه‌های بصری<small>خاموش‌کردن سایه‌ها برای اجرای روان‌تر</small></label><select id="ihEffects"><option value="high">فعال</option><option value="off">کاهش جلوه‌ها</option></select>';sectionNodes.effects.appendChild(effectRow);
+ const soundRow=document.createElement('div');soundRow.className='ih-setrow';soundRow.innerHTML='<label for="ihVolume">بلندی صدا<small>صدای شلیک، محیط و افکت‌ها</small></label><output id="ihVolumeValue">۸۵٪</output><input id="ihVolume" type="range" min="0" max="1" step="0.05" value="'+(settings.volume===undefined?.85:settings.volume)+'">';sectionNodes.sound.appendChild(soundRow);
+ const help=document.createElement('div');help.className='ih-help-content';help.innerHTML='<h3>راهنمای کنترل بازی</h3><ul><li>جوی‌استیک سمت چپ: حرکت سرباز</li><li>کشیدن انگشت در سمت راست: چرخاندن دوربین</li><li>دکمه شلیک: تیراندازی</li><li>ADS: نشانه‌گیری دقیق</li><li>دکمه نارنجک: پرتاب نارنجک</li><li>دکمه خشاب: تعویض خشاب</li><li>دکمه انتخاب سلاح: تغییر بین سلاح‌ها</li><li>دکمه توقف: مکث و بازگشت به منو</li></ul><p>برای جابه‌جایی یا تغییر اندازه دکمه‌ها، از بخش «کنترل» گزینه تغییر جای دکمه‌ها را انتخاب کن و در پایان ذخیره چیدمان را بزن.</p>';sectionNodes.help.appendChild(help);
+ const actions=settingsPanel.querySelector('.ih-setactions');
+ settingsPanel.insertBefore(settingsTabs,settingsPanel.querySelector('.ih-setrow'));
+ settingsPanel.insertBefore(settingsSections,actions);
+ actions.querySelector('#ihEditLayout').textContent='تغییر چیدمان دکمه‌ها';
+ sectionNodes.controls.appendChild(actions.querySelector('#ihEditLayout'));
+ sectionNodes.controls.appendChild(actions.querySelector('#ihResetSettings'));
+ actions.querySelector('#ihResetSettings').textContent='بازنشانی تنظیمات';
+ // Keep save/back actions visible regardless of selected category.
+ const saveButton=actions.querySelector('#ihSaveSettings'),closeButton=actions.querySelector('#ihCloseSettings');
+ actions.innerHTML='';actions.append(saveButton,closeButton);
+ const brightness=$('ihBrightness'),volume=$('ihVolume'),effects=$('ihEffects');
+ function applyBrightness(){const v=Number(settings.brightness||1);const canvas=document.getElementById('c');if(canvas)canvas.style.filter='brightness('+v+')';if($('ihBrightnessValue'))$('ihBrightnessValue').textContent=Math.round(v*100)+'٪';}
+ function applyVolume(){if(window.SFX&&typeof SFX.setVolume==='function')SFX.setVolume(Number(settings.volume===undefined?.85:settings.volume));if($('ihVolumeValue'))$('ihVolumeValue').textContent=Math.round((settings.volume===undefined?.85:settings.volume)*100)+'٪';}
+ if(brightness){brightness.value=settings.brightness||1;brightness.addEventListener('input',()=>{settings.brightness=Number(brightness.value);applyBrightness();});}
+ if(volume){volume.value=settings.volume===undefined?.85:settings.volume;volume.addEventListener('input',()=>{settings.volume=Number(volume.value);applyVolume();});}
+ if(effects){effects.value=settings.effects||'high';effects.addEventListener('change',()=>{settings.effects=effects.value;applyQuality();});}
+ applyBrightness();applyVolume();
  const arsenal=document.createElement('div');arsenal.id='ihArsenalOverlay';arsenal.className='ih-settings-backdrop ih-hidden';
  arsenal.innerHTML='<section class="ih-arsenal-panel" dir="rtl"><header><div><small>LOADOUT / ARMORY</small><h2>زرادخانه</h2></div><button id="ihArsenalClose" type="button" aria-label="بستن">×</button></header><p class="ih-arsenal-note">سلاح شروع مأموریت را انتخاب کنید و ظاهر دلخواه را فعال کنید.</p><div id="ihWeaponCards" class="ih-weapon-cards"></div><div class="ih-skin-heading"><b>پوسته سلاح</b><small>انتخاب ظاهر برای تمام سلاح‌ها</small></div><div id="ihArsenalSkins" class="ih-arsenal-skins"></div><button id="ihArsenalDone" class="ih-btn ih-primary" type="button">تأیید تجهیزات</button></section>';
  document.body.appendChild(arsenal);
@@ -233,7 +273,7 @@
  }
  $('ihSaveSettings').addEventListener('click',()=>{save();closeSettings();});
  $('ihCloseSettings').addEventListener('click',closeSettings);
- $('ihResetSettings').addEventListener('click',()=>{settings={...defaults,layout:{}};window.ihSensitivityMultiplier=1;applyQuality();applyScale();applyWeaponSkin();if(window.ihSwitchMap)window.ihSwitchMap('sector7');if($('ihMapSelect'))$('ihMapSelect').value='sector7';document.querySelectorAll(movable).forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';});sync();save();});
+ $('ihResetSettings').addEventListener('click',()=>{settings={...defaults,layout:{}};window.ihSensitivityMultiplier=1;applyQuality();applyScale();applyWeaponSkin();applyBrightness();applyVolume();if(window.ihSwitchMap)window.ihSwitchMap('sector7');if($('ihMapSelect'))$('ihMapSelect').value='sector7';document.querySelectorAll(movable).forEach(el=>{el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';});sync();save();});
 
  const bar=document.createElement('div');bar.id='ihLayoutBar';bar.hidden=true;bar.innerHTML='<button id="ihLayoutCancel" type="button">لغو</button><button id="ihLayoutSave" class="primary" type="button">ذخیره چیدمان</button>';document.body.appendChild(bar);
  let editing=false,drag=null,oldLayout=null;
