@@ -46,26 +46,40 @@
  applyQuality();applyScale();applyLayout();applyWeaponSkin();
  window.ihGameMode=settings.mode||'mission';
  const originalFogColor=scene.fog.color.clone(),originalFogDensity=scene.fog.density;
- const desertRoutes=[
-  [[-20,-20],[-12,-20],[-12,-10],[-20,-10]],
-  [[12,-20],[20,-20],[20,-10],[12,-10]],
-  [[-20,10],[-12,10],[-12,20],[-20,20]],
-  [[12,10],[20,10],[20,20],[12,20]],
-  [[-4,-25],[4,-25],[4,-14],[-4,-14]],
-  [[-4,14],[4,14],[4,25],[-4,25]],
-  [[-25,-4],[-15,-4],[-15,4],[-25,4]],
-  [[15,-4],[25,-4],[25,4],[15,4]],
-  [[-7,-7],[7,-7],[7,7],[-7,7]],
-  [[0,26],[0,12],[0,-12],[0,-26]]
- ];
- window.ihDesertRoutes=desertRoutes;
- function buildDesertMap(){
+ const DESERT_PACK_URL='https://raw.githubusercontent.com/VOREX-STUDIOS/operation-ironhold/mobile-port/map-packs/desert-outpost.json';
+ const DESERT_PACK_GIT_SHA='45d87ac722a0a83f2cc8204c1f74f7da699a3652';
+ const DESERT_CACHE_KEY='ironhold.map.desert.pack.v1';
+ async function parseVerifiedDesertPack(raw){
+  if(raw.length>250000)throw new Error('حجم بسته نقشه غیرمجاز است');
+  if(!window.crypto||!window.crypto.subtle||!window.TextEncoder)throw new Error('بررسی امنیتی دانلود در این دستگاه پشتیبانی نمی‌شود');
+  const body=new TextEncoder().encode(raw),header=new TextEncoder().encode('blob '+body.length+'\0');
+  const bytes=new Uint8Array(header.length+body.length);bytes.set(header);bytes.set(body,header.length);
+  const digest=await window.crypto.subtle.digest('SHA-1',bytes);
+  const hash=Array.from(new Uint8Array(digest)).map(v=>v.toString(16).padStart(2,'0')).join('');
+  if(hash!==DESERT_PACK_GIT_SHA)throw new Error('اعتبار فایل نقشه تأیید نشد');
+  const pack=JSON.parse(raw);
+  if(pack.id!=='desert'||pack.version!==1||!Array.isArray(pack.boxes)||!Array.isArray(pack.routes)||pack.routes.length!==10||!Array.isArray(pack.barrels)||!pack.spawn)throw new Error('ساختار بسته نقشه معتبر نیست');
+  return pack;
+ }
+ async function loadDesertPack(){
+  try{
+   const cached=localStorage.getItem(DESERT_CACHE_KEY);
+   if(cached)return await parseVerifiedDesertPack(cached);
+  }catch(e){try{localStorage.removeItem(DESERT_CACHE_KEY);}catch(_){}}
+  const response=await fetch(DESERT_PACK_URL,{cache:'no-store'});
+  if(!response.ok)throw new Error('دانلود نقشه از سرور ناموفق بود');
+  const raw=await response.text(),pack=await parseVerifiedDesertPack(raw);
+  try{localStorage.setItem(DESERT_CACHE_KEY,raw);}catch(_){}
+  return pack;
+ }
+ function buildDesertMap(pack){
   const group=new THREE.Group();
   const sand=new THREE.MeshStandardMaterial({color:0xa99570,roughness:1,metalness:0});
   const sandstone=new THREE.MeshStandardMaterial({color:0x8e7958,roughness:.96});
   const paleStone=new THREE.MeshStandardMaterial({color:0xb39a70,roughness:.94});
   const darkMetal=new THREE.MeshStandardMaterial({color:0x454943,roughness:.72,metalness:.12});
   const tarp=new THREE.MeshStandardMaterial({color:0x596047,roughness:.95});
+  const materials={sandstone,paleStone,darkMetal,tarp,container:MAT.container,crate:MAT.crate};
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(76,76),sand);
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;group.add(floor);worldSolid.push(floor);groundMesh.push(floor);
   function addBox(w,h,d,x,y,z,mat,mapColor,solid=true,walkable=true){
@@ -80,32 +94,14 @@
    colliders.push({minX:x-.46,maxX:x+.46,minY:0,maxY:1.15,minZ:z-.46,maxZ:z+.46});
    worldSolid.push(mesh);groundMesh.push(mesh);mapRects.push({x,z,w:.9,d:.9,c:'#55594e'});
   }
-  /* Sand perimeter with four broken sightlines and a clear central fighting lane. */
-  addBox(60,4,1,0,0,-29.5,sandstone,'#77664c');
-  addBox(60,4,1,0,0,29.5,sandstone,'#77664c');
-  addBox(1,4,60,-29.5,0,0,sandstone,'#77664c');
-  addBox(1,4,60,29.5,0,0,sandstone,'#77664c');
-  /* Two low barracks and a command shelter. */
-  addBox(12,3.8,8,-18,0,-15,sandstone,'#8a7656');
-  addBox(12,3.8,8,18,0,15,sandstone,'#8a7656');
-  addBox(8,3.2,6,0,0,-22,paleStone,'#a38c66');
-  /* Cargo containers create cover corridors without sealing the map. */
-  addBox(11,3,3,-12,0,-4,MAT.container,'#59616a');
-  addBox(11,3,3,12,0,4,MAT.container,'#59616a');
-  addBox(8,3,3,0,0,12,MAT.container,'#59616a');
-  addBox(8,3,3,0,0,-10,MAT.container,'#59616a');
-  /* Sandbag lines, concrete road blocks and short defensive walls. */
-  [[-5,-18],[5,-18],[-5,18],[5,18],[-22,0],[22,0]].forEach(([x,z])=>addBox(5,1.15,1.2,x,0,z,tarp,'#66705a'));
-  [[-8,-2],[8,2],[-18,7],[18,-7]].forEach(([x,z])=>addBox(3.2,1.0,.8,x,0,z,paleStone,'#a18b68'));
-  /* Watch posts and antenna masts mark the four corners. */
-  [[-23,-23],[23,-23],[-23,23],[23,23]].forEach(([x,z])=>{
-   addBox(2.2,4.2,2.2,x,0,z,darkMetal,'#50564e');
-   addBox(3.2,.25,3.2,x,4.2,z,paleStone,'#a18b68',false,false);
-   addBox(.16,3.4,.16,x,4.45,z,darkMetal,'#50564e',false,false);
-  });
-  [[-17,-5],[-14,-7],[15,7],[18,5],[-4,22],[5,-22]].forEach(([x,z])=>barrel(x,z));
-  /* Small low cover crates in the outer lanes. */
-  [[-22,-10],[-20,-7],[21,10],[23,7],[-7,8],[7,-8]].forEach(([x,z])=>addBox(1.6,1.35,1.6,x,0,z,MAT.crate,'#8d7958'));
+  for(const item of pack.boxes){
+   if(!Array.isArray(item.size)||!Array.isArray(item.position))throw new Error('آیتم نامعتبر در بسته نقشه');
+   const [w,h,d]=item.size,[x,y,z]=item.position,mat=materials[item.material]||paleStone;
+   addBox(w,h,d,x,y,z,mat,item.mapColor,item.solid!==false,item.walkable!==false);
+  }
+  pack.barrels.forEach(([x,z])=>barrel(x,z));
+  window.ihDesertRoutes=pack.routes;
+  window.ihDesertSpawn=pack.spawn;
   return group;
  }
  function snapshotMap(){
@@ -117,28 +113,35 @@
   }
   if(typeof walkable!=='undefined'&&walkable.invalidate)walkable.invalidate();
  }
- function switchMap(id){
+ async function switchMap(id){
   if(id!=='sector7'&&id!=='desert')return false;
   if(!window.ihOriginalMapData||!window.ihOriginalMapGroup)return false;
   if(id==='desert'&&!window.ihDesertMapGroup){
-   for(const a of [colliders,worldSolid,groundMesh,ceilMesh,mapRects,extraShadows])a.length=0;
-   window.ihDesertMapGroup=buildDesertMap();
-   scene.add(window.ihDesertMapGroup);
-   window.ihDesertMapData=snapshotMap();
+   const pack=await loadDesertPack();
+   for(const arr of [colliders,worldSolid,groundMesh,ceilMesh,mapRects,extraShadows])arr.length=0;
+   try{
+    window.ihDesertMapGroup=buildDesertMap(pack);
+    scene.add(window.ihDesertMapGroup);
+    window.ihDesertMapData=snapshotMap();
+   }catch(error){restoreMapData(window.ihOriginalMapData);throw error;}
   }
   const data=id==='desert'?window.ihDesertMapData:window.ihOriginalMapData;
   restoreMapData(data);
   window.ihOriginalMapGroup.visible=id==='sector7';
   if(window.ihDesertMapGroup)window.ihDesertMapGroup.visible=id==='desert';
   window.ihActiveMap=id;
-  SPAWN.x=0;SPAWN.z=24;
+  SPAWN.x=id==='desert'?(window.ihDesertSpawn.x||0):0;
+  SPAWN.z=id==='desert'?(window.ihDesertSpawn.z||24):24;
   if(id==='desert'){scene.fog.color.setHex(0xc5b38f);scene.fog.density=0.006;if(typeof sunShafts!=='undefined')sunShafts.forEach(m=>m.visible=false);}
   else{scene.fog.color.copy(originalFogColor);scene.fog.density=originalFogDensity;if(typeof sunShafts!=='undefined')sunShafts.forEach(m=>m.visible=true);}
   return true;
  }
  window.ihSwitchMap=switchMap;
  window.ihActiveMap=settings.map||'sector7';
- if(window.ihActiveMap==='desert')switchMap('desert');
+ if(window.ihActiveMap==='desert'){
+  const deployAtBoot=$('ihDeploy');if(deployAtBoot)deployAtBoot.disabled=true;
+  switchMap('desert').catch(error=>{console.warn('[Ironhold] Desert map unavailable:',error);settings.map='sector7';window.ihActiveMap='sector7';save();if($('ihMapSelect'))$('ihMapSelect').value='sector7';}).finally(()=>{if(deployAtBoot)deployAtBoot.disabled=false;});
+ }
 
 
  const splash=document.createElement('div');splash.id='ihPatriotSplash';
@@ -177,13 +180,20 @@
   $('ihModeSelect').value=settings.mode||'mission';
   $('ihModeSelect').addEventListener('change',()=>{settings.mode=$('ihModeSelect').value;window.ihGameMode=settings.mode;save();});
   const mapBox=document.createElement('div');mapBox.id='ihMapPicker';mapBox.dir='rtl';
-  mapBox.innerHTML='<label for="ihMapSelect">نقشه عملیات</label><select id="ihMapSelect"><option value="sector7">Sector 7 · محوطه صنعتی</option><option value="desert">Desert Outpost · پایگاه بیابانی</option></select>';
+  mapBox.innerHTML='<label for="ihMapSelect">نقشه عملیات</label><select id="ihMapSelect"><option value="sector7">Sector 7 · محوطه صنعتی</option><option value="desert">Desert Outpost · دانلود پایگاه بیابانی</option></select><small id="ihMapStatus">نقشه دوم پس از دانلود، روی گوشی ذخیره می‌شود.</small>';
   deploy.parentNode.insertBefore(mapBox,modeBox);
   $('ihMapSelect').value=window.ihActiveMap||'sector7';
-  $('ihMapSelect').addEventListener('change',()=>{
-   const selected=$('ihMapSelect').value,ok=window.ihSwitchMap(selected);
-   if(!ok){$('ihMapSelect').value='sector7';return;}
-   settings.map=selected;save();
+  $('ihMapSelect').addEventListener('change',async()=>{
+   const selected=$('ihMapSelect').value,status=$('ihMapStatus');
+   $('ihMapSelect').disabled=true;if(deploy)deploy.disabled=true;
+   status.textContent=selected==='desert'?'در حال دریافت و بررسی فایل نقشه…':'در حال تغییر نقشه…';
+   try{
+    const ok=await window.ihSwitchMap(selected);if(!ok)throw new Error('تعویض نقشه انجام نشد');
+    settings.map=selected;save();status.textContent=selected==='desert'?'نقشه بیابانی دانلود و روی دستگاه ذخیره شد.':'نقشه صنعتی انتخاب شد.';
+   }catch(error){
+    status.textContent='دانلود نقشه ناموفق بود؛ اتصال اینترنت را بررسی کن.';
+    $('ihMapSelect').value=window.ihActiveMap||'sector7';
+   }finally{$('ihMapSelect').disabled=false;if(deploy)deploy.disabled=false;}
   });
  }
  $('ihSaveSettings').addEventListener('click',()=>{save();closeSettings();});
